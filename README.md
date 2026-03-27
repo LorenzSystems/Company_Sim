@@ -51,7 +51,7 @@ pip install -r requirements.txt
 ## License & Attribution
 
 ### European Union Public Licence (EUPL 1.2)
-These assets are released under the **EUPL 1.2**. This license applies strictly to the **Generation Logic** and **Test Datasets** contained herein. It does **not** grant rights to the proprietary Lorenz knowlwdge Management System, its UI, its Forensic Framework or its core search primitives.
+These assets are released under the **EUPL 1.2**. This license applies strictly to the **Generation Logic** and **Test Datasets** contained herein. It does **not** grant rights to the proprietary Lorenz Knowledge Management System, its UI, its Forensic Framework or its core search primitives.
 
 ### Commercial Attribution
 I have been cutting code since 1979 and I value integrity over "vibes." If you utilize this logic or these prompts to evaluate, benchmark, or validate a commercial/saleable product, a **formal mention of this project would be appreciated**. 
