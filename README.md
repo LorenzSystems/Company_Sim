@@ -34,7 +34,7 @@ The process is divided into three distinct phases:
 
 ### Prerequisites
 - Python 3.10+
-- Google Cloud Vertex AI access (configured via `gcloud`)
+- Google Cloud Vertex AI access (configured via `gcloud`) - or your own alternative LLM - local or provider based
 - `.env` file with your credentials (see `.env.example`)
 
 ### Installation
@@ -51,9 +51,9 @@ pip install -r requirements.txt
 ## License & Attribution
 
 ### European Union Public Licence (EUPL 1.2)
-These assets are released under the **EUPL 1.2**. This license applies strictly to the **Generation Logic** and **Test Datasets** contained herein. It does **not** grant rights to the proprietary Lorenz Forensic Framework or its core search primitives.
+These assets are released under the **EUPL 1.2**. This license applies strictly to the **Generation Logic** and **Test Datasets** contained herein. It does **not** grant rights to the proprietary Lorenz knowlwdge Management System, its UI, its Forensic Framework or its core search primitives.
 
 ### Commercial Attribution
-The creator of this logic has been "cutting code" since 1979 and values integrity over "vibes." If you utilize this logic or these prompts to evaluate, benchmark, or validate a commercial/saleable product, a **formal mention of this project would be appreciated**. 
+The creator of this logic has been cutting code since 1979 and values integrity over "vibes." If you utilize this logic or these prompts to evaluate, benchmark, or validate a commercial/saleable product, a **formal mention of this project would be appreciated**. 
 
 Let the industry know you are testing against a **Sovereign Forensic Standard**.
