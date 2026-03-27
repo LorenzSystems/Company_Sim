@@ -1,6 +1,6 @@
 # The Lorenz AI Benchmark (Evaluation Set)
 
-This repository contains the **Test Data Generation Software**, the **60,000 Prompt Atlas**, and the **Company DNA Framework** developed y me for testing the Lorenz Knowledge Management System. 
+This repository contains the **Test Data Generation Software**, the **60,000 Prompt Atlas**, and the **Company DNA Framework** developed by me for testing the Lorenz Knowledge Management System. 
 
 These assets serve as an independent, deterministic benchmark for evaluating AI performance and EU AI Act compliance.
 
@@ -10,7 +10,7 @@ The default simulation environment (**Data Intelligence B.V.**) isn't just a col
 
 *   **The Sovereign Pincer**: Caught between the **US Cloud Act** (extraterritorial data seizure) and the **EU AI Act** (strict transparency mandates), DI B.V. must build the **Trinity System**—an entirely air-gapped, owner-controlled stack—to survive.
 *   **The 2025 "Margin Collapse"**: Just as the pivot to AI begins, global RAM and GPU spot prices (specifically from suppliers like **CoreMem** and **Pixelation Corp**) surge, decimating the once-profitable Proxima KMS margins and forcing a desperate search for alternatives.
-*   **The R&D Cultural War**: The influx of specialized AI/ML talent to build Trinity creates a "cultural divide" with the old-guard Bayesian developers, leading to heated email chains, technical friction, and key staff departures (e.g., **Hans Schmidt**).
+*   **The R&D Cultural War**: The influx of specialized AI/ML talent to build Trinity creates a "cultural divide" with the old-guard Bayesian developers, leading to heated email chains, technical friction, and key staff departure.
 *   **The "Aura Audit" Tension**: During the financial crisis, the **Board** instigates a high-stakes audit of the **Aura-Global** marketing contract, resulting in a stressed legal battle and eventual contract termination.
 *   **The Shenzhen BIOS Scare**: In 2026, a confidential project to validate low-cost Chinese motherboards (**Project Shenzhen-Validation**) hits a massive roadblock when undocumented code is found in a BIOS sample, triggering a "red flag" panic across the R&D and Legal departments before being identified as a false alarm.
 *   **The Technological Ghost**: Beneath the modern GraphRAG architecture of Trinity lie the "search primitives" of the legacy **Lexicore** and **Proxima** engines, providing a 15-year audit trail of technical evolution.
