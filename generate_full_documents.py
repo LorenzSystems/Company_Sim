@@ -1,0 +1,112 @@
+import json, asyncio, time, random, os
+from google import genai
+from google.genai import types
+from dotenv import load_dotenv
+
+# Load environment variables from .env if present
+load_dotenv()
+
+# --- 1. CONFIGURATION --- 
+INPUT_FILE = os.getenv("DOC_PROMPT_FILE", "./60K_document_prompts.jsonl")
+OUTPUT_FILE = os.getenv("DOC_OUTPUT_FILE", "./60K_REFINED_MASTER.jsonl")
+GHOST_FILE = os.getenv("DOC_GHOST_FILE", "./REFINERY_GHOSTS.jsonl") 
+
+PROJECT_ID = os.getenv("PROJECT_ID", "Google Cloud Project ID")
+LOCATION = os.getenv("LOCATION", "europe-west4")
+MODEL_ID = os.getenv("DOCUMENT_MODEL_ID", "gemini-2.0-flash") 
+
+client = genai.Client(vertexai=True, project=PROJECT_ID, location=LOCATION)
+
+def get_processed_count():
+    if not os.path.exists(OUTPUT_FILE): return 0
+    with open(OUTPUT_FILE, 'r') as f:
+        return sum(1 for _ in f)
+
+async def process_one(semaphore, line, i):
+    async with semaphore:
+        data = json.loads(line)
+        for attempt in range(3): # Internal retry for transients
+            try:
+                prompt_text = data['request']['contents'][0]['parts'][0]['text']
+                response = await client.aio.models.generate_content(
+                    model=MODEL_ID,
+                    contents=prompt_text,
+                    config=types.GenerateContentConfig(
+                        temperature=0.7,
+                        response_mime_type="application/json"
+                    )
+                )
+                
+                if response and response.text:
+                    # Clean potential markdown backticks before parsing
+                    raw_text = response.text.replace("```json", "").replace("```", "").strip()
+                    # strict=False allows control characters (newlines/tabs) inside the JSON string
+                    data['refined_content'] = json.loads(raw_text, strict=False)
+                    return data, "SUCCESS"
+
+            except Exception as e:
+                if "429" in str(e) or "500" in str(e):
+                    await asyncio.sleep(2 ** attempt + random.uniform(0, 1))
+                    continue
+                # If it's a structural/JSON error after AI response, flag for Ghost File
+                data['refinery_error'] = str(e)
+                return data, "GHOST"
+                
+        return data, "GHOST"
+
+async def main():
+    # Check current progress to allow resume
+    skip_to = get_processed_count()
+    if skip_to > 0:
+        print(f"♻️ Resuming from line {skip_to}...")
+    
+    semaphore = asyncio.Semaphore(15) 
+    print(f"🚀 Launching the 'Full Monty' 60K Marathon at {LOCATION}...")
+    
+    start_time = time.time()
+    count = 0
+    ghost_count = 0
+
+    # Count total lines efficiently (for progress total)
+    total = sum(1 for _ in open(INPUT_FILE, 'r'))
+
+    # Open both Master and Ghost files in append mode
+    with open(OUTPUT_FILE, 'a') as f_out, open(GHOST_FILE, 'a') as f_err, open(INPUT_FILE, 'r') as f_in:
+        # Move pointer to resume point
+        for _ in range(skip_to): next(f_in, None)
+
+        # Process in manageable chunks to keep event loop responsive
+        CHUNK_SIZE = 100
+        while True:
+            chunk = []
+            for _ in range(CHUNK_SIZE):
+                line = f_in.readline()
+                if not line: break
+                chunk.append(line)
+            
+            if not chunk: break
+
+            # Create tasks for this specific chunk
+            tasks = [process_one(semaphore, line, i + skip_to + count) for i, line in enumerate(chunk)]
+            
+            # Use as_completed to process quickly as they finish
+            for task in asyncio.as_completed(tasks):
+                result, status = await task
+                if status == "SUCCESS":
+                    f_out.write(json.dumps(result) + "\n")
+                    count += 1
+                else:
+                    f_err.write(json.dumps(result) + "\n")
+                    ghost_count += 1
+                
+                display_count = count + skip_to
+                if display_count % 500 == 0:
+                    elapsed = time.time() - start_time
+                    rate = (count / elapsed) * 60 if elapsed > 0 else 0
+                    print(f"📊 Progress: {display_count}/{total} | Rate: {rate:.1f} dpm | Ghosts: {ghost_count}")
+
+        print(f"\n🏁 DONE. Master: {count} | Ghosts: {ghost_count}")
+        print(f"⏱️ Total Time: {((time.time()-start_time)/3600):.2f} hours.")
+
+if __name__ == "__main__":
+    asyncio.run(main())

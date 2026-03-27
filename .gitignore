@@ -1,0 +1,17 @@
+# Environment Variables
+.env
+
+# Large Generated Artifacts (JSONL Atlas and Refined Docs)
+*.jsonl
+sim_entities_state.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db

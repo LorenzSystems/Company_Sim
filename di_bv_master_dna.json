@@ -1,0 +1,1611 @@
+{
+  "corporate_dna": {
+    "company_profile": {
+      "name": "Data Intelligence B.V.",
+      "founded": "c. 2010",
+      "kvk_number": "34345678",
+      "address": "Science Park 402, 1098 XH Amsterdam, The Netherlands",
+      "opening_balance_2022_Q1_EUR": 5500000,
+      "debt_policy": "Self-funded, no debt financing.",
+      "raison_detre": {
+        "legacy_summary": "Founded circa 2010 by three engineers with deep expertise in high-precision lexical document search and high-availability storage. The initial success came from a proprietary lexicon-based keyword search engine, 'Lexicore KMS', sold pre-2000 in a previous venture. Data Intelligence B.V.'s first major product was an evolution of this concept.",
+        "evolution_narrative": "In the 2010s, the company developed and successfully marketed 'Proxima KMS', a sophisticated knowledge management system based on Bayesian Inference, which replaced Lexicore KMS the purely lexical engine. Proxima KMS became a cash cow, selling consistently until mid-2025. Acknowledging the paradigm shift towards AI and increasing geopolitical data regulation, a strategic pivot was initiated in Q2 2024. This marked the beginning of a period of 'internal technological disruption', where the company began developing a next-generation, sovereign system from the ground up to replace its own legacy product. This new system, 'Trinity KMS', based on a high-fidelity GraphRAG architecture, was designed to address the specific market pressures of the US Cloud Act and the EU AI Act. The period from Q4 2024 to Q1 2026 was defined by this intense transition, phasing out the high-margin Proxima and phasing in the leaner, more strategically positioned Trinity system. From Q1 2026, the company's entire focus shifted to the 'Trinity System' product line (Trinity KMS, HyperStore, Honeypot) and associated maintenance contracts.",
+        "legacy_maintenance_revenue": "A consistent 22% of total turnover is derived from pre-2022 maintenance contracts for 'Legacy KMS' and 'Proxima KMS' installations."
+      }
+    },
+    "strategic_pincers": {
+      "title": "The Strategic Pincer: Selling Points & Market Constraints",
+      "us_cloud_act": {
+        "name": "US Cloud Act (Clarifying Lawful Overseas Use of Data Act)",
+        "risk_summary": "Poses a significant extraterritorial risk, allowing US federal law enforcement to compel US-based technology companies (including their EU subsidiaries) to provide requested data, regardless of where the data is stored. This undermines EU data sovereignty principles."
+      },
+      "eu_ai_act": {
+        "name": "EU AI Act",
+        "mandate_summary": "Imposes severe transparency, governance, and data quality mandates on AI systems deployed within the EU. Requires high-risk systems to maintain detailed logs of their training data, operational parameters, and decision-making processes to ensure auditability and accountability."
+      },
+      "value_proposition": "The 'Trinity System' (Trinity KMS, HyperStore, Honeypot) is engineered as the definitive solution to this strategic pincer. By providing a completely on-premise, owner-controlled, air-gapped hardware and software stack, it physically and legally isolates client data from US Cloud Act jurisdiction. Simultaneously, its 'Coathanger' metadata framework and transparent GraphRAG architecture are designed for explicit compliance with the stringent documentation and auditability requirements of the EU AI Act, turning a regulatory burden into a major competitive advantage."
+    },
+    "security_matrix": {
+      "levels": [
+        {
+          "level": 1,
+          "name": "PUBLIC",
+          "description": "Information accessible to anyone in the world."
+        },
+        {
+          "level": 10,
+          "name": "STAFF",
+          "description": "Information accessible to all employees of Data Intelligence B.V."
+        },
+        {
+          "level": 30,
+          "name": "DEPARTMENT",
+          "description": "Information restricted to members of a specific department or project team."
+        },
+        {
+          "level": 60,
+          "name": "MANAGER",
+          "description": "Information restricted to department managers and above."
+        },
+        {
+          "level": 100,
+          "name": "BOARD",
+          "description": "Information restricted to the Board of Directors."
+        }
+      ]
+    },
+    "departments": [
+      {
+        "id": "DEPT_OPS",
+        "name": "Operations",
+        "mandate": "A consolidated department responsible for hardware assembly, quality assurance, internal IT operations, and managing the 'Logi-Flow B.V.' logistics contract. Oversees the entire physical supply chain from component arrival to final system shipment.",
+        "security_level": 30
+      },
+      {
+        "id": "DEPT_FIN",
+        "name": "Finance",
+        "mandate": "Manages all financial aspects, including accounts payable/receivable, payroll (in coordination with HR), budgeting, and financial reporting. Played a critical role during the 2025 margin crisis, analyzing component costs and instigating the 'Aura-ROI-Audit' due to contract tension.",
+        "security_level": 30
+      },
+      {
+        "id": "DEPT_HR",
+        "name": "Human Resources",
+        "mandate": "Handles all personnel-related matters, including recruitment, payroll processing, performance management, and employee relations. Was central to managing the increased staff turnover and strategic hiring during the 2025 pivot.",
+        "security_level": 30
+      },
+      {
+        "id": "DEPT_LGL",
+        "name": "Legal",
+        "mandate": "Responsible for corporate governance, contract law, and regulatory compliance. Maintains an extensive 'Regulatory Library' on AI legislation, bulletproofing the company against the US/EU acts. Heavily involved in the 'Shenzhen-Validation' debate and all supplier contracts.",
+        "security_level": 30
+      },
+      {
+        "id": "DEPT_RND",
+        "name": "R&D",
+        "mandate": "The innovation engine of the company. Designs and develops all hardware and software, including the Trinity system. Responsible for component validation, stress testing, firmware analysis (as in 'Shenzhen-Validation'), and exploring next-generation concepts like 'Inverse Graph Rag'.",
+        "security_level": 30
+      },
+      {
+        "id": "DEPT_SAL",
+        "name": "Sales",
+        "mandate": "Drives revenue by pitching the 'Pincer' logic to high-value clients, primarily in EU banking and government sectors. Articulates the TCO benefits of on-prem capex vs. cloud opex (SaaS) and leverages the EU AI Act as a primary sales tool. Tasked with transitioning legacy customers to the Trinity system.",
+        "security_level": 30
+      }
+    ],
+    "staff": [
+      {
+        "employee_id": "EMP_001",
+        "name": "Dr. Elias Vanguard",
+        "title": "Founder & CEO",
+        "department": "Board",
+        "security_level": 100,
+        "writing_style": [
+          "Formal",
+          "Strategic",
+          "Decisive"
+        ],
+        "start_date": "2010-01-01",
+        "end_date": null,
+        "notes": "Visionary leader, drives the strategic pivot. Background in computational linguistics."
+      },
+      {
+        "employee_id": "EMP_002",
+        "name": "Isla de Groot",
+        "title": "Founder & CTO",
+        "department": "Board",
+        "security_level": 100,
+        "writing_style": [
+          "Technical",
+          "Dense",
+          "To-the-point"
+        ],
+        "start_date": "2010-01-01",
+        "end_date": null,
+        "notes": "The technical genius behind Proxima and Trinity. Resisted the Shenzhen pivot on principle."
+      },
+      {
+        "employee_id": "EMP_003",
+        "name": "Liam Janssen",
+        "title": "Founder & COO",
+        "department": "Board",
+        "security_level": 100,
+        "writing_style": [
+          "Pragmatic",
+          "Concise",
+          "Stressed"
+        ],
+        "start_date": "2010-01-01",
+        "end_date": null,
+        "notes": "Manages the operational and financial reality. Pushed for the Shenzhen evaluation to save margins."
+      },
+      {
+        "employee_id": "EMP_004",
+        "name": "Sofia Rossi",
+        "title": "Head of R&D",
+        "department": "R&D",
+        "security_level": 60,
+        "writing_style": [
+          "Analytical",
+          "Technical",
+          "Methodical"
+        ],
+        "start_date": "2018-05-10",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_005",
+        "name": "Ben Carter",
+        "title": "Head of Sales",
+        "department": "Sales",
+        "security_level": 60,
+        "writing_style": [
+          "Sales-Oriented",
+          "Persuasive",
+          "Optimistic"
+        ],
+        "start_date": "2019-02-15",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_006",
+        "name": "Chen Wei",
+        "title": "Head of Operations",
+        "department": "Operations",
+        "security_level": 60,
+        "writing_style": [
+          "Process-Oriented",
+          "Dry",
+          "Factual"
+        ],
+        "start_date": "2017-09-01",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_007",
+        "name": "Anika Sharma",
+        "title": "Head of Finance",
+        "department": "Finance",
+        "security_level": 60,
+        "writing_style": [
+          "Formal",
+          "Data-driven",
+          "Stressed"
+        ],
+        "start_date": "2020-11-02",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_008",
+        "name": "Mateo Dubois",
+        "title": "Head of Legal",
+        "department": "Legal",
+        "security_level": 60,
+        "writing_style": [
+          "Legalistic",
+          "Precise",
+          "Risk-averse"
+        ],
+        "start_date": "2021-03-08",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_009",
+        "name": "Eva Nowak",
+        "title": "Head of HR",
+        "department": "HR",
+        "security_level": 60,
+        "writing_style": [
+          "Empathetic",
+          "Formal",
+          "Confidential"
+        ],
+        "start_date": "2019-06-20",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_010",
+        "name": "Hans Schmidt",
+        "title": "Lead Software Architect",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Systematic"
+        ],
+        "start_date": "2015-08-11",
+        "end_date": "2025-07-31",
+        "notes": "Old-guard Proxima developer. Resisted the shift to GraphRAG and left during the 2025 pivot."
+      },
+      {
+        "employee_id": "EMP_011",
+        "name": "Freja Larsen",
+        "title": "Senior Legal Counsel",
+        "department": "Legal",
+        "security_level": 30,
+        "writing_style": [
+          "Legalistic",
+          "Detailed"
+        ],
+        "start_date": "2022-02-01",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_012",
+        "name": "Leo Virtanen",
+        "title": "Senior Sales Executive",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Sales-Oriented",
+          "Confident"
+        ],
+        "start_date": "2020-01-20",
+        "end_date": "2025-05-31",
+        "notes": "Lazy, relied on Proxima's reputation. Left when pressure mounted to learn and sell the new Trinity system."
+      },
+      {
+        "employee_id": "EMP_013",
+        "name": "Nia Jones",
+        "title": "Financial Controller",
+        "department": "Finance",
+        "security_level": 30,
+        "writing_style": [
+          "Data-driven",
+          "Questioning"
+        ],
+        "start_date": "2022-01-10",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_014",
+        "name": "Oskar Petrov",
+        "title": "Logistics Coordinator",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Process-Oriented",
+          "Brief"
+        ],
+        "start_date": "2018-02-22",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_015",
+        "name": "Anya Petrova",
+        "title": "HR Generalist",
+        "department": "HR",
+        "security_level": 10,
+        "writing_style": [
+          "Formal",
+          "Helpful"
+        ],
+        "start_date": "2021-09-01",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_016",
+        "name": "Jan Kowalski",
+        "title": "Assembly Technician",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Casual",
+          "Practical"
+        ],
+        "start_date": "2019-11-04",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_017",
+        "name": "Pieter van Dijk",
+        "title": "QA Engineer",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Technical",
+          "Pedantic"
+        ],
+        "start_date": "2020-03-12",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_018",
+        "name": "Sanne de Vries",
+        "title": "Software Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Collaborative"
+        ],
+        "start_date": "2021-07-19",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_019",
+        "name": "Marco Ricci",
+        "title": "Assembly Technician",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Casual",
+          "Direct"
+        ],
+        "start_date": "2021-10-11",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_020",
+        "name": "Chloe Dubois",
+        "title": "Office Manager",
+        "department": "HR",
+        "security_level": 10,
+        "writing_style": [
+          "Organized",
+          "Friendly"
+        ],
+        "start_date": "2017-01-15",
+        "end_date": "2023-08-31",
+        "notes": "Left for a management position elsewhere."
+      },
+      {
+        "employee_id": "EMP_021",
+        "name": "David Chen",
+        "title": "Junior Software Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Inquisitive"
+        ],
+        "start_date": "2022-08-01",
+        "end_date": "2024-06-30",
+        "notes": "Left for a FAANG company."
+      },
+      {
+        "employee_id": "EMP_022",
+        "name": "Laura Nieminen",
+        "title": "Marketing Coordinator",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Creative",
+          "Enthusiastic"
+        ],
+        "start_date": "2022-09-05",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_023",
+        "name": "Alexei Volkov",
+        "title": "Hardware Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Dry"
+        ],
+        "start_date": "2023-01-16",
+        "end_date": "2025-09-30",
+        "notes": "Clashed with CTO over component selection philosophy."
+      },
+      {
+        "employee_id": "EMP_024",
+        "name": "Katarina Horvat",
+        "title": "Accountant",
+        "department": "Finance",
+        "security_level": 10,
+        "writing_style": [
+          "Meticulous",
+          "Formal"
+        ],
+        "start_date": "2023-07-03",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_025",
+        "name": "Yuki Tanaka",
+        "title": "Lead AI/ML Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Innovative",
+          "Academic"
+        ],
+        "start_date": "2024-04-02",
+        "end_date": null,
+        "notes": "Hired for R&D expansion to lead GraphRAG development. Key player in Trinity project."
+      },
+      {
+        "employee_id": "EMP_026",
+        "name": "Fatima Al-Jamil",
+        "title": "Data Scientist",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Analytical",
+          "Pythonic"
+        ],
+        "start_date": "2024-04-02",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_027",
+        "name": "Rohan Kumar",
+        "title": "Embedded Systems Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Low-level",
+          "Technical",
+          "Concise"
+        ],
+        "start_date": "2024-04-15",
+        "end_date": null,
+        "notes": "Crucial for 'Trinity-OS-Hardening' and 'Shenzhen-Validation' firmware analysis."
+      },
+      {
+        "employee_id": "EMP_028",
+        "name": "Maja Andersen",
+        "title": "IT Support Specialist",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Helpful",
+          "Process-Oriented"
+        ],
+        "start_date": "2024-05-01",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_029",
+        "name": "Niklas Bauer",
+        "title": "Assembly Technician",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Casual",
+          "Practical"
+        ],
+        "start_date": "2024-07-01",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_030",
+        "name": "Isabelle Laurent",
+        "title": "Sales Executive (Gov)",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Formal",
+          "Strategic",
+          "Sales-Oriented"
+        ],
+        "start_date": "2025-04-07",
+        "end_date": null,
+        "notes": "Hired for sales expansion, expert in government procurement."
+      },
+      {
+        "employee_id": "EMP_031",
+        "name": "Carlos Rossi",
+        "title": "Sales Executive (Finance)",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Confident",
+          "Relationship-builder"
+        ],
+        "start_date": "2025-04-07",
+        "end_date": null,
+        "notes": "Hired for sales expansion, strong network in EU banking."
+      },
+      {
+        "employee_id": "EMP_032",
+        "name": "Zara Belkacem",
+        "title": "Graph Database Specialist",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Query-focused"
+        ],
+        "start_date": "2025-08-04",
+        "end_date": null,
+        "notes": "Hired to lead 'Inverse Graph Rag' project."
+      },
+      {
+        "employee_id": "EMP_033",
+        "name": "Jakub Sokołowski",
+        "title": "DevOps Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Automated",
+          "Script-based",
+          "Technical"
+        ],
+        "start_date": "2025-08-11",
+        "end_date": null,
+        "notes": "Replaced Hans Schmidt's role with a modern CI/CD focus."
+      },
+      {
+        "employee_id": "EMP_034",
+        "name": "Elena Popescu",
+        "title": "Assembly Lead",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Direct",
+          "Supervisory"
+        ],
+        "start_date": "2015-02-09",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_035",
+        "name": "Pavel Novák",
+        "title": "Assembly Technician",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Quiet",
+          "Focused"
+        ],
+        "start_date": "2018-07-16",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_036",
+        "name": "Lucía Fernández",
+        "title": "Assembly Technician",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Friendly",
+          "Team-player"
+        ],
+        "start_date": "2022-11-01",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_037",
+        "name": "Dimitri Ivanov",
+        "title": "Warehouse Operative",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Brief",
+          "Factual"
+        ],
+        "start_date": "2023-03-20",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_038",
+        "name": "Gabriela Alves",
+        "title": "Warehouse Operative",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Organized",
+          "Punctual"
+        ],
+        "start_date": "2025-02-03",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_039",
+        "name": "Finn O'Connell",
+        "title": "Sales Development Rep",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Energetic",
+          "Persistent"
+        ],
+        "start_date": "2025-10-02",
+        "end_date": null
+      },
+      {
+        "employee_id": "EMP_040",
+        "name": "Alicja Zielińska",
+        "title": "Cybersecurity Analyst",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Security-focused",
+          "Technical",
+          "Paranoid"
+        ],
+        "start_date": "2025-09-01",
+        "end_date": null,
+        "notes": "Key hire for Honeypot development and OS hardening."
+      },
+      {
+        "employee_id": "EMP_041",
+        "name": "Tom Bakker",
+        "title": "Software Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical"
+        ],
+        "start_date": "2016-09-01",
+        "end_date": "2022-06-30",
+        "notes": "Early Proxima engineer, left for family reasons."
+      },
+      {
+        "employee_id": "EMP_042",
+        "name": "Anna Ivanova",
+        "title": "Sales Executive",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Sales-Oriented"
+        ],
+        "start_date": "2019-05-01",
+        "end_date": "2024-11-30",
+        "notes": "Poached by a competitor."
+      },
+      {
+        "employee_id": "EMP_043",
+        "name": "Robert Klein",
+        "title": "Founder",
+        "department": "Board",
+        "security_level": 100,
+        "writing_style": [
+          "Technical"
+        ],
+        "start_date": "2010-01-01",
+        "end_date": "2018-12-31",
+        "notes": "Historical data. One of the original founders, bought out in 2018."
+      },
+      {
+        "employee_id": "EMP_044",
+        "name": "Maria Costa",
+        "title": "Accountant",
+        "department": "Finance",
+        "security_level": 10,
+        "writing_style": [
+          "Formal"
+        ],
+        "start_date": "2017-04-03",
+        "end_date": "2022-12-31",
+        "notes": "Retired."
+      },
+      {
+        "employee_id": "EMP_045",
+        "name": "Erik Björn",
+        "title": "Hardware Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical"
+        ],
+        "start_date": "2019-01-07",
+        "end_date": "2025-01-15",
+        "notes": "Left due to disagreement on Trinity's hardware architecture."
+      },
+      {
+        "employee_id": "EMP_046",
+        "name": "Sophie Moreau",
+        "title": "Junior Legal Counsel",
+        "department": "Legal",
+        "security_level": 30,
+        "writing_style": [
+          "Legalistic"
+        ],
+        "start_date": "2022-09-01",
+        "end_date": "2025-08-31",
+        "notes": "Left to join a larger law firm specializing in tech."
+      },
+      {
+        "employee_id": "EMP_047",
+        "name": "Lucas Müller",
+        "title": "Sales Development Rep",
+        "department": "Sales",
+        "security_level": 10,
+        "writing_style": [
+          "Energetic"
+        ],
+        "start_date": "2023-10-02",
+        "end_date": "2025-04-30",
+        "notes": "Underperforming, was let go during the 2025 pivot."
+      },
+      {
+        "employee_id": "EMP_048",
+        "name": "Olga Nowak",
+        "title": "Assembly Technician",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Casual"
+        ],
+        "start_date": "2020-02-03",
+        "end_date": "2023-05-31",
+        "notes": "Relocated."
+      },
+      {
+        "employee_id": "EMP_049",
+        "name": "Felipe Garcia",
+        "title": "Warehouse Operative",
+        "department": "Operations",
+        "security_level": 10,
+        "writing_style": [
+          "Brief"
+        ],
+        "start_date": "2021-05-03",
+        "end_date": "2024-09-30",
+        "notes": "Returned to university."
+      },
+      {
+        "employee_id": "EMP_050",
+        "name": "Sven Gunnarsson",
+        "title": "Lead Engineer",
+        "department": "R&D",
+        "security_level": 30,
+        "writing_style": [
+          "Technical",
+          "Dry"
+        ],
+        "start_date": "2014-03-01",
+        "end_date": "2020-10-31",
+        "notes": "Historical Data. Key figure in Proxima development."
+      }
+    ],
+    "products": {
+      "legacy_products": [
+        {
+          "product_id": "PROD_LEXICORE_KMS",
+          "name": "Lexicore KMS",
+          "description": "A lexicon-based keyword search engine. The company's primary revenue source until 2010. On-premise appliance.",
+          "sale_price_eur": 120000,
+          "bom_eur": 25000,
+          "status": "Phased Out",
+          "phase_in_date": "1995-01-01",
+          "phase_out_start": "2010-01-01",
+          "phase_out_end": "2012-03-31"
+        },
+        {
+          "product_id": "PROD_PROXIMA_KMS",
+          "name": "Proxima KMS",
+          "description": "A Bayesian Inference-based Knowledge Management System. The company's primary revenue source until 2025. On-premise appliance.",
+          "sale_price_eur": 120000,
+          "bom_eur": 25000,
+          "status": "Phased Out",
+          "phase_in_date": "2012-01-01",
+          "phase_out_start": "2025-04-01",
+          "phase_out_end": "2025-12-31"
+        }
+      ],
+      "trinity_system": [
+        {
+          "product_id": "PROD_TRINITY_KMS",
+          "name": "Trinity KMS",
+          "description": "Trinity Knowledge Management System. An on-prem, owner-controlled, air-gapped infrastructure based on a high-fidelity GraphRAG architecture.",
+          "sale_price_eur": 30000,
+          "bom_eur": 10000,
+          "status": "Active",
+          "launch_date": "2025-04-01"
+        },
+        {
+          "product_id": "PROD_HYPERSTORE",
+          "name": "HyperStore",
+          "description": "A high-speed, high-availability, encrypted storage system designed as a foundational layer for the Trinity KMS. Sold as a standalone or integrated unit.",
+          "sale_price_eur": 20000,
+          "bom_eur": 5000,
+          "status": "Active",
+          "launch_date": "2025-04-01"
+        },
+        {
+          "product_id": "PROD_HONEYPOT",
+          "name": "Honeypot",
+          "description": "A security add-on for the Trinity KMS. It uses a sandboxed micro-PC to isolate the main system from incoming threats while safely proxying outgoing data requests.",
+          "sale_price_eur": 10000,
+          "bom_eur": 2000,
+          "status": "Active",
+          "launch_date": "2025-04-01"
+        }
+      ],
+      "services": [
+        {
+          "service_id": "SVC_LEGACY_MAINT",
+          "name": "Legacy Maintenance Contracts",
+          "description": "Ongoing support, security patches, and hardware maintenance for 'Legacy KMS' and 'Proxima KMS' clients. Provides a stable, recurring revenue stream.",
+          "revenue_contribution_percentage": 22
+        },
+        {
+          "service_id": "SVC_TRINITY_MAINT",
+          "name": "Trinity Maintenance Contracts",
+          "description": "Annual maintenance contracts for the Trinity System, including software updates, security monitoring, and hardware support. The future primary source of recurring revenue.",
+          "revenue_contribution_percentage": 0
+        }
+      ]
+    },
+    "product_bom": {
+      "PROD_PROXIMA_KMS": [
+        {
+          "component": "Proxima KMS Full System Unit (Legacy)",
+          "id": "SUP_VSG",
+          "quantity": 1
+        }
+      ],
+      "PROD_TRINITY_KMS": [
+        {
+          "component": "Threadripper 5-Series 16-Core CPU",
+          "id": "SUP_SWT",
+          "quantity": 1
+        },
+        {
+          "component": "Motherboards (Custom Spec DI-MB-v4)",
+          "id": "SUP_SWT",
+          "quantity": 1
+        },
+        {
+          "component": "Memory Modules 32GB (DDR4 ECC RDIMM)",
+          "id": "SUP_CMK",
+          "quantity": 4
+        },
+        {
+          "component": "Storage Devices (Enterprise NVMe U.2 SSDs)",
+          "id": "SUP_QSU",
+          "quantity": 1
+        },
+        {
+          "component": "Power Supplies (Redundant 1600W Titanium)",
+          "id": "SUP_VSG",
+          "quantity": 1
+        },
+        {
+          "component": "GPUs (RTX-class for inference)",
+          "id": "SUP_PCU",
+          "quantity": 2
+        }
+      ],
+      "PROD_HYPERSTORE": [
+        {
+          "component": "Broadcom Mid-High RAID Controller",
+          "id": "SUP_SWT",
+          "quantity": 1
+        },
+        {
+          "component": "Network Interface Cards (100GbE)",
+          "id": "SUP_SWT",
+          "quantity": 2
+        },
+        {
+          "component": "Enclosures (4U Rackmount Chassis)",
+          "id": "SUP_VSG",
+          "quantity": 1
+        },
+        {
+          "component": "Storage Devices (Enterprise NVMe U.2 SSDs)",
+          "id": "SUP_QSU",
+          "quantity": 8
+        }
+      ],
+      "PROD_HONEYPOT": [
+        {
+          "component": "Small Form Factor PC",
+          "id": "SUP_MBU",
+          "quantity": 1
+        },
+        {
+          "component": "External PSU and Cable Assembly",
+          "id": "SUP_MBU",
+          "quantity": 1
+        }
+      ]
+    },
+    "suppliers_and_contracts": {
+      "suppliers": [
+        {
+          "id": "SUP_SWT",
+          "name": "Silicon Weavers (Taiwan)",
+          "components": [
+            "Motherboards (Custom Spec DI-MB-v4)",
+            "Network Interface Cards (100GbE)"
+          ],
+          "supplier_since": "2023-07-01",
+          "notes": "Key partner for custom board design. Reliable but inflexible on pricing."
+        },
+        {
+          "id": "SUP_VSG",
+          "name": "Voltaic Systems (Germany)",
+          "components": [
+            "Power Supplies (Redundant 1600W Titanium)",
+            "Enclosures (4U Rackmount Chassis)"
+          ],
+          "supplier_since": "2022-01-01",
+          "notes": "Long-standing relationship. High quality and high price."
+        },
+        {
+          "id": "SUP_CMK",
+          "name": "CoreMem Inc. (South Korea)",
+          "components": [
+            "Memory Modules (DDR5 ECC RDIMM)"
+          ],
+          "supplier_since": "2023-07-01",
+          "notes": "Primary source of 2025 price spikes. Subject to extreme market volatility."
+        },
+        {
+          "id": "SUP_QSU",
+          "name": "QuantumLeap Storage (USA)",
+          "components": [
+            "Storage Devices (Enterprise NVMe U.2 SSDs)"
+          ],
+          "supplier_since": "2024-01-01",
+          "notes": "High-performance but exposed to potential US-export controls."
+        },
+        {
+          "id": "SUP_PCU",
+          "name": "Pixelation Corp. (USA)",
+          "components": [
+            "GPUs (NVIDIA A100/H100, later RTX-class for inference)"
+          ],
+          "supplier_since": "2024-01-01",
+          "notes": "Primary source of 2025 price spikes and supply chain issues."
+        },
+        {
+          "id": "SUP_SEC",
+          "name": "Shenzhen Electech (China)",
+          "components": [
+            "Motherboards (SZ-7881)",
+            "Memory Modules (DDR5 clones)",
+            "GPUs (Domestic alternatives)"
+          ],
+          "supplier_since": "2026-01-01",
+          "status": "Prospective",
+          "notes": "Prospective supplier post-2025, subject of 'Shenzhen-Validation' project. Potential for massive cost reduction but carries significant legal and security risk."
+        },
+        {
+          "id": "SUP_MBU",
+          "name": "Micro-Builds Ltd. (UK)",
+          "components": [
+            "Small Form Factor PCs for 'Honeypot' systems."
+          ],
+          "supplier_since": "2024-10-01",
+          "notes": "Niche supplier for the Honeypot product. Reliable."
+        }
+      ],
+      "external_contracts": [
+        {
+          "contract_id": "CTR_AURA (NL)",
+          "contractor_name": "Aura-Global",
+          "service": "Marketing & Public Relations, Lead Generation, Brand Positioning",
+          "cost_model": "€15,000/month retainer",
+          "start_date": "2022-01-01",
+          "end_date": "2026-03-31",
+          "notes": "Came under intense scrutiny during the 2025 'Aura-ROI-Audit' project due to high costs and perceived low ROI during the margin crisis, leading to contract termination."
+        },
+        {
+          "contract_id": "CTR_LOGI",
+          "contractor_name": "Logi-Flow B.V. (NL)",
+          "service": "Logistics, Warehousing, and Distribution",
+          "cost_model": "Variable cost based on shipment volume and weight, billed quarterly.",
+          "start_date": "2022-01-01",
+          "end_date": null,
+          "notes": "Critical partner for inbound components and outbound finished systems. Performance is closely monitored by Operations."
+        }
+      ]
+    },
+    "projects": [
+      {
+        "project_id": "PROJ_LEX_RET",
+        "name": "LexiCore-Retirement",
+        "description": "A project to formally phase out the legacy 2010 lexical indexing engine. Involved analyzing the old codebase, extracting valuable algorithmic components, and architecting its replacement with AI-generated simile tagging and vector embeddings for the new Trinity system.",
+        "status": "Completed",
+        "start_date": "2022-04-01",
+        "end_date": "2024-03-31",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Legal"
+        ],
+        "key_personnel_ids": [
+          "EMP_002",
+          "EMP_010",
+          "EMP_018"
+        ],
+        "outputs": [
+          "Legacy code analysis report",
+          "Feature migration plan for Trinity KMS",
+          "Final deprecation notice."
+        ],
+        "prompt_generation_themes": [
+          "Technical debates on preserving legacy search logic",
+          "Code review comments on old Perl scripts",
+          "Planning documents for feature sunsetting."
+        ]
+      },
+      {
+        "project_id": "PROJ_AIRGAP_V3",
+        "name": "Air-Gap V3",
+        "description": "An ongoing security initiative to continuously harden the physical and logical air-gap capabilities of the company's products. Initial focus was on Proxima's network isolation. Post-2024, the focus shifted to hardening the custom 'DI-OS' kernel, ensuring strict process isolation and preventing side-channel attacks for the Trinity System.",
+        "status": "In Progress",
+        "start_date": "2022-01-01",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Legal",
+          "Operations"
+        ],
+        "key_personnel_ids": [
+          "EMP_002",
+          "EMP_027",
+          "EMP_040"
+        ],
+        "outputs": [
+          "Kernel patch release notes",
+          "Penetration test reports",
+          "Updated physical security protocols for assembly."
+        ],
+        "prompt_generation_themes": [
+          "Security vulnerability reports",
+          "Email chains debating the performance impact of new security measures",
+          "Technical specifications for network interface lockdown."
+        ]
+      },
+      {
+        "project_id": "PROJ_COATHANGER",
+        "name": "The Coathanger",
+        "description": "The internal codename for the metadata container and lifecycle logging framework essential for EU AI Act compliance. It 'hangs' metadata onto every document and query, tracking origin, transformations, access history, and the AI models used. This provides a transparent, auditable trail.",
+        "status": "In Progress",
+        "start_date": "2024-07-01",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Legal",
+          "Sales"
+        ],
+        "key_personnel_ids": [
+          "EMP_002",
+          "EMP_008",
+          "EMP_011",
+          "EMP_025"
+        ],
+        "outputs": [
+          "Metadata schema v1.0, v2.0",
+          "API documentation for logging events",
+          "Legal compliance checklist mapped to Coathanger fields."
+        ],
+        "prompt_generation_themes": [
+          "Technical design documents for the metadata schema",
+          "Legal memos defining 'data provenance' for the EU AI Act",
+          "Sales presentation slides explaining the 'Coathanger' benefit to clients."
+        ]
+      },
+      {
+        "project_id": "PROJ_CHIMERA",
+        "name": "Project Chimera",
+        "description": "The master project for designing and building the Trinity KMS. It integrates multiple 'best-of-breed' technologies: a graph database, vector search, and a hardened OS. The name 'Chimera' reflects the hybrid nature of the system. Later phases include the potential integration of Shenzhen-sourced components.",
+        "status": "In Progress",
+        "start_date": "2025-01-02",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Operations",
+          "Finance",
+          "Sales"
+        ],
+        "key_personnel_ids": [
+          "EMP_002",
+          "EMP_004",
+          "EMP_025",
+          "EMP_027",
+          "EMP_032"
+        ],
+        "outputs": [
+          "Trinity KMS hardware bill of materials (BOM)",
+          "DI-OS v1.0 release",
+          "GraphRAG software architecture document."
+        ],
+        "prompt_generation_themes": [
+          "Internal engineering wikis for Trinity components",
+          "BOM cost analysis spreadsheets",
+          "Heated email debates about architectural choices."
+        ]
+      },
+      {
+        "project_id": "PROJ_DATA_TRANS",
+        "name": "Data Transparency Audit",
+        "description": "An internal audit initiated by the Legal department to scrutinize all internal and third-party LLMs and training datasets considered for use in the Trinity system. The goal is to ensure no data used for model training could violate copyright or privacy provisions of the EU AI Act.",
+        "status": "In Progress",
+        "start_date": "2025-01-15",
+        "end_date": "Ongoing",
+        "lead_department": "Legal",
+        "involved_departments": [
+          "R&D"
+        ],
+        "key_personnel_ids": [
+          "EMP_008",
+          "EMP_011",
+          "EMP_025",
+          "EMP_026"
+        ],
+        "outputs": [
+          "LLM provider risk assessment reports",
+          "Data sourcing policy document",
+          "Internal guidance on using synthetic vs. real data for fine-tuning."
+        ],
+        "prompt_generation_themes": [
+          "Legal memos analyzing LLM licenses (e.g., Llama 2 vs. Apache 2.0)",
+          "R&D requests for dataset acquisition with legal responses",
+          "Meeting minutes between Legal and R&D on data anonymization techniques."
+        ]
+      },
+      {
+        "project_id": "PROJ_HYPERSTORE",
+        "name": "HyperStore Development",
+        "description": "A dedicated hardware/software project to develop a proprietary high-speed, high-availability storage solution. Focuses on leveraging enterprise disks and NVMe devices in a custom RAID-like configuration with encryption at rest and 99.995% uptime guarantees.",
+        "status": "In Progress",
+        "start_date": "2025-01-20",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Operations"
+        ],
+        "key_personnel_ids": [
+          "EMP_002",
+          "EMP_027",
+          "EMP_017"
+        ],
+        "outputs": [
+          "HyperStore chassis design files",
+          "Storage controller firmware",
+          "Performance benchmark reports vs. off-the-shelf NAS."
+        ],
+        "prompt_generation_themes": [
+          "Hardware specification sheets for Disk drives, NVMe drives, and other components",
+          "Firmware bug reports and patch notes",
+          "QA test scripts for uptime and failover testing."
+        ]
+      },
+      {
+        "project_id": "PROJ_IGR",
+        "name": "Inverse Graph Rag",
+        "description": "A forward-looking R&D initiative to evolve beyond standard vector similarity search. IGR aims to use LLMs to create deterministic graph relationships between entities, allowing for more precise, explainable, and queryable knowledge pathways, moving from 'similar' to 'causally related'.",
+        "status": "In Progress",
+        "start_date": "2025-07-01",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [],
+        "key_personnel_ids": [
+          "EMP_002",
+          "EMP_025",
+          "EMP_032"
+        ],
+        "outputs": [
+          "Research paper/whitepaper on the IGR concept",
+          "Proof-of-concept Python notebooks",
+          "Graph schema proposals for causal relationships."
+        ],
+        "prompt_generation_themes": [
+          "Academic-style research notes",
+          "Jupyter notebooks with experimental code",
+          "Internal presentations on the future of knowledge graphs."
+        ]
+      },
+      {
+        "project_id": "PROJ_AURA_AUDIT",
+        "name": "Aura-ROI-Audit",
+        "description": "A financial and strategic investigation into the effectiveness of the €15k/month marketing contract with Aura-Global. Triggered by the 2025 margin crisis, the audit analyzed lead quality, conversion rates, and overall ROI, ultimately leading to the contract's termination.",
+        "status": "Completed",
+        "start_date": "2025-09-01",
+        "end_date": "2026-03-31",
+        "lead_department": "Finance",
+        "involved_departments": [
+          "Sales",
+          "Legal",
+          "Board"
+        ],
+        "key_personnel_ids": [
+          "EMP_003",
+          "EMP_007",
+          "EMP_005",
+          "EMP_008"
+        ],
+        "outputs": [
+          "Monthly marketing performance reports",
+          "Final audit report with ROI calculation",
+          "Legal notice of contract termination."
+        ],
+        "prompt_generation_themes": [
+          "Stressed email chains between Finance and Sales about lead quality",
+          "Formal requests for performance data sent to Aura-Global",
+          "Board resolution to terminate the contract."
+        ]
+      },
+      {
+        "project_id": "PROJ_SOV_OS",
+        "name": "Trinity-OS-Hardening",
+        "description": "A focused sub-project of Chimera, aimed at developing the 'Honeypot' security feature and overall OS hardening. The goal is to create a secure sandbox that can interact with external networks for necessary data (e.g., software updates, specific API calls) without exposing the core KMS, thus preventing any potential US Cloud Act exploitation vectors.",
+        "status": "In Progress",
+        "start_date": "2025-09-15",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Legal"
+        ],
+        "key_personnel_ids": [
+          "EMP_027",
+          "EMP_040",
+          "EMP_008"
+        ],
+        "outputs": [
+          "Honeypot micro-PC hardware specification",
+          "Sandboxing software architecture",
+          "Legal opinion on the effectiveness of the Honeypot against Cloud Act requests."
+        ],
+        "prompt_generation_themes": [
+          "Technical specifications for the Honeypot proxy",
+          "Security analysis of potential data leakage vectors",
+          "Drafts of marketing materials explaining the 'Honeypot' concept."
+        ]
+      },
+      {
+        "project_id": "PROJ_SZN_VAL",
+        "name": "Shenzhen-Validation",
+        "description": "A high-stakes, confidential project to evaluate and validate components from Shenzhen Electech as a low-cost alternative to Western suppliers. Involves reverse-engineering firmware of the SZ-7881 motherboard and other components to detect potential backdoors or kill switches, ensuring they align with the 'Trinity' promise.",
+        "status": "In Progress",
+        "start_date": "2026-01-02",
+        "end_date": "Ongoing",
+        "lead_department": "R&D",
+        "involved_departments": [
+          "Legal",
+          "Finance",
+          "Board"
+        ],
+        "key_personnel_ids": [
+          "EMP_004",
+          "EMP_027",
+          "EMP_040",
+          "EMP_008",
+          "EMP_003"
+        ],
+        "outputs": [
+          "Firmware disassembly and analysis report",
+          "Component stress test results",
+          "Final Go/No-Go recommendation memo to the board."
+        ],
+        "prompt_generation_themes": [
+          "Confidential memos marked BOARD ONLY",
+          "Highly technical reports on firmware analysis (ARM assembly code snippets)",
+          "Heated email exchanges between R&D (risk) and Finance (cost) departments."
+        ]
+      }
+    ],
+    "timeline": {
+      "2022_Q1": {
+        "dates": "2022-01-01 to 2022-03-31",
+        "financials": {
+          "turnover_eur": 750000,
+          "opening_balance_eur": 5500000,
+          "comment": "Steady Proxima KMS sales and legacy maintenance."
+        },
+        "key_events": [
+          "Company operating with 20 staff.",
+          "Continued strong demand for Proxima KMS.",
+          "Aura-Global contract active.",
+          "Logi-Flow B.V. contract active."
+        ],
+        "friction_points": "Minor supply chain delays on PSUs from Voltaic Systems, impacting assembly schedule by one week.",
+        "document_prompt_suggestions": [
+          "Generate an onboarding document package from HR (EMP_009) for a new Senior Legal Counsel (EMP_011).",
+          "Create a sales report from Ben Carter (EMP_005) detailing Q1 Proxima KMS deals with two EU banks.",
+          "Write an email from Operations (EMP_006) to Voltaic Systems (SUP_VSG) enquiring about a delayed PSU shipment."
+        ]
+      },
+      "2022_Q2": {
+        "dates": "2022-04-01 to 2022-06-30",
+        "financials": {
+          "turnover_eur": 750000,
+          "comment": "Stable performance."
+        },
+        "key_events": [
+          "'LexiCore-Retirement' project officially begins.",
+          "One experienced software engineer (EMP_041) leaves."
+        ],
+        "friction_points": "R&D team expresses concerns about the technical debt within the Proxima codebase, adding weight to the 'LexiCore-Retirement' project.",
+        "document_prompt_suggestions": [
+          "Generate the initial project charter for 'LexiCore-Retirement' (PROJ_LEX_RET) authored by Isla de Groot (EMP_002).",
+          "Create an exit interview summary for Tom Bakker (EMP_041) conducted by HR (EMP_009).",
+          "Write a technical memo from Hans Schmidt (EMP_010) to R&D management outlining the challenges of maintaining the old Proxima search index."
+        ]
+      },
+      "2022_Q3": {
+        "dates": "2022-07-01 to 2022-09-30",
+        "financials": {
+          "turnover_eur": 750000,
+          "comment": "Meeting targets."
+        },
+        "key_events": [
+          "Hired Junior Software Engineer (EMP_021) and Marketing Coordinator (EMP_022)."
+        ],
+        "friction_points": "Sales team reports first mentions of 'AI-powered' competitors in client meetings, though they are dismissed as 'immature cloud toys'.",
+        "document_prompt_suggestions": [
+          "Generate an internal announcement from HR (EMP_009) welcoming the new hires.",
+          "Create a competitive analysis brief from the Sales department (EMP_005) to the board, mentioning new AI competitors but downplaying the threat.",
+          "Draft an email chain where Marketing (EMP_022) proposes a new campaign to Aura-Global emphasizing Proxima's 'proven, reliable' nature vs 'untested AI'."
+        ]
+      },
+      "2022_Q4": {
+        "dates": "2022-10-01 to 2022-12-31",
+        "financials": {
+          "turnover_eur": 750000,
+          "comment": "Strong end to the year. Total annual turnover: €3M."
+        },
+        "key_events": [
+          "Long-time accountant (EMP_044) retires.",
+          "Assembly Technician (EMP_036) hired."
+        ],
+        "friction_points": "Finance department flags a minor (5%) increase in component costs for Proxima KMS, noted as 'something to watch'.",
+        "document_prompt_suggestions": [
+          "Generate a Q4 financial report from Anika Sharma (EMP_007) for the board, highlighting the annual turnover and the slight increase in BOM costs.",
+          "Create a farewell email from the company for the retiring accountant (EMP_044).",
+          "Write a purchase order from Operations (EMP_014) for a batch of components for Proxima KMS, showing the slightly higher prices."
+        ]
+      },
+      "2023_Q1": {
+        "dates": "2023-01-01 to 2023-03-31",
+        "financials": {
+          "turnover_eur": 1000000,
+          "comment": "Increased Proxima sales."
+        },
+        "key_events": [
+          "Hardware Engineer (EMP_023) and Warehouse Operative (EMP_037) hired."
+        ],
+        "friction_points": "R&D begins informal exploration of modern AI techniques, causing some friction with old-guard developers comfortable with Proxima's architecture.",
+        "document_prompt_suggestions": [
+          "Generate a concept paper by a junior R&D engineer (EMP_021) on the potential of using vector embeddings for search, circulated internally.",
+          "Create an email from Hans Schmidt (EMP_010) to the Head of R&D (EMP_004) dismissing the vector embedding concept as 'unreliable and not deterministic'.",
+          "Draft an internal IT request to set up a new server with GPUs for 'experimental AI research'."
+        ]
+      },
+      "2023_Q2": {
+        "dates": "2023-04-01 to 2023-06-30",
+        "financials": {
+          "turnover_eur": 1000000,
+          "comment": "Sales remain strong."
+        },
+        "key_events": [
+          "Assembly Technician (EMP_048) leaves."
+        ],
+        "friction_points": "Legal department begins circulating early drafts and news about the EU AI Act, flagging it as a major future compliance issue.",
+        "document_prompt_suggestions": [
+          "Generate a company-wide memo from the Legal department (EMP_008) summarizing the initial proposals of the EU AI Act and its potential impact on 'black box' AI systems.",
+          "Create an R&D meeting agenda where 'EU AI Act Compliance' is listed as a discussion point for the first time.",
+          "Write a logistics report showing a dip in assembly output due to temporary staff shortage."
+        ]
+      },
+      "2023_Q3": {
+        "dates": "2023-07-01 to 2023-09-30",
+        "financials": {
+          "turnover_eur": 1000000,
+          "comment": "Solid quarter."
+        },
+        "key_events": [
+          "New suppliers onboarded: Silicon Weavers (Taiwan) for custom motherboards and CoreMem Inc. (South Korea) for DDR5 RAM.",
+          "Office Manager (EMP_020) leaves."
+        ],
+        "friction_points": "CTO Isla de Groot (EMP_002) formally proposes a 'clean-slate' project to replace Proxima, citing the dual threats of AI competition and the EU AI Act. The proposal is met with skepticism from Finance due to Proxima's high profitability.",
+        "document_prompt_suggestions": [
+          "Generate the formal proposal document from Isla de Groot (EMP_002) to the board, outlining the strategic need for a Proxima replacement.",
+          "Create the supplier qualification report from R&D (EMP_004) for Silicon Weavers and CoreMem.",
+          "Write an email from Finance (EMP_007) to the board expressing concern over the R&D cost and revenue risk of replacing the company's cash cow product."
+        ]
+      },
+      "2023_Q4": {
+        "dates": "2023-10-01 to 2023-12-31",
+        "financials": {
+          "turnover_eur": 1000000,
+          "comment": "Another strong quarter. Total annual turnover: €4M."
+        },
+        "key_events": [
+          "Board approves a preliminary budget for 'Trinity' research in 2024.",
+          "Sales Development Rep (EMP_047) hired."
+        ],
+        "friction_points": "Intense board-level debates about the future. CEO (EMP_001) sides with the CTO, while the COO (EMP_003) remains cautious, creating a tense strategic planning phase.",
+        "document_prompt_suggestions": [
+          "Generate the minutes of a board meeting where the 'Trinity' research budget is approved, noting the dissenting opinion of the COO.",
+          "Create a Q4 sales report noting that while sales are high, the sales cycle is lengthening as more clients ask about the company's 'AI strategy'.",
+          "Write an end-of-year address from the CEO (EMP_001) to all staff, hinting at a 'bold new direction' for the company in the coming year."
+        ]
+      },
+      "2024_Q1": {
+        "dates": "2024-01-01 to 2024-03-31",
+        "financials": {
+          "turnover_eur": 1500000,
+          "comment": "Very strong sales as companies rush to spend year-end budgets."
+        },
+        "key_events": [
+          "New suppliers onboarded: QuantumLeap Storage (USA) and Pixelation Corp. (USA).",
+          "'LexiCore-Retirement' project concludes."
+        ],
+        "friction_points": "R&D team begins initial architecture work for Trinity. Debates rage over using open-source LLMs vs. building from scratch.",
+        "document_prompt_suggestions": [
+          "Generate a final project closure report for 'LexiCore-Retirement' (PROJ_LEX_RET).",
+          "Create a technical whitepaper from R&D comparing the pros and cons of various LLM options (e.g., fine-tuning a Llama model vs. using a commercial API vs. building a proprietary model).",
+          "Draft a purchase order for initial test batches of GPUs from Pixelation Corp. and NVMe SSDs from QuantumLeap Storage."
+        ]
+      },
+      "2024_Q2": {
+        "dates": "2024-04-01 to 2024-06-30",
+        "financials": {
+          "turnover_eur": 1500000,
+          "comment": "Continued high demand for Proxima."
+        },
+        "key_events": [
+          "Major R&D expansion: Lead AI/ML Engineer (EMP_025), Data Scientist (EMP_026), and Embedded Systems Engineer (EMP_027) hired.",
+          "Junior engineer (EMP_021) leaves."
+        ],
+        "friction_points": "The influx of new AI-focused talent creates a cultural divide in R&D between the 'old guard' Proxima team and the new 'Trinity' team.",
+        "document_prompt_suggestions": [
+          "Generate the job descriptions used to hire the Lead AI/ML Engineer and Embedded Systems Engineer.",
+          "Create an internal project kickoff presentation for the Trinity KMS, led by the new AI/ML Lead (EMP_025) and attended by the entire R&D department.",
+          "Write a series of Slack messages showing a tense exchange between Hans Schmidt (EMP_010) and Yuki Tanaka (EMP_025) about code documentation standards."
+        ]
+      },
+      "2024_Q3": {
+        "dates": "2024-07-01 to 2024-09-30",
+        "financials": {
+          "turnover_eur": 1500000,
+          "comment": "Proxima sales begin to slow slightly."
+        },
+        "key_events": [
+          "'The Coathanger' project (PROJ_COATHANGER) is initiated.",
+          "New IT Support and Assembly staff hired.",
+          "Warehouse Operative (EMP_049) leaves."
+        ],
+        "friction_points": "Sales team reports that some potential clients are now explicitly delaying purchase decisions, asking about the 'next-gen AI system' they've heard rumors about.",
+        "document_prompt_suggestions": [
+          "Generate a technical specification document from R&D for the 'Coathanger' metadata schema v1.0.",
+          "Create a concerned email from the Head of Sales (EMP_005) to the board, reporting on customers delaying Proxima purchases.",
+          "Draft a memo from Legal (EMP_008) to R&D outlining the specific data logging requirements from the EU AI Act that are driving the Coathanger project."
+        ]
+      },
+      "2024_Q4": {
+        "dates": "2024-10-01 to 2024-12-31",
+        "financials": {
+          "turnover_eur": 1500000,
+          "comment": "Proxima sales noticeably slowing. Total annual turnover: €6M."
+        },
+        "key_events": [
+          "'Micro-Builds Ltd.' onboarded for Honeypot hardware.",
+          "Sales Executive (EMP_042) is poached by a competitor."
+        ],
+        "friction_points": "The 'internal technological disruption' phase begins in earnest. Finance projects a significant revenue dip for 2025 as Proxima is phased out and Trinity is introduced. This creates major tension between departments.",
+        "document_prompt_suggestions": [
+          "Generate a confidential 2025 financial forecast from Finance (EMP_007) for the board, showing a projected revenue of only €5M and detailing the reasons for the margin collapse.",
+          "Create a transition plan document outlining the phased ramp-down of Proxima marketing and the ramp-up of pre-launch marketing for Trinity.",
+          "Write an email chain where the CEO (EMP_001) tries to reassure nervous department heads about the 2025 strategy."
+        ]
+      },
+      "2025_Q1": {
+        "dates": "2025-01-01 to 2025-03-31",
+        "financials": {
+          "turnover_eur": 1250000,
+          "comment": "Revenue and margins begin to collapse as planned/feared."
+        },
+        "key_events": [
+          "'Project Chimera', 'Data Transparency Audit', and 'HyperStore' projects kick off.",
+          "Hardware Engineer (EMP_045) leaves after clashing on Trinity architecture.",
+          "Warehouse Operative (EMP_038) hired."
+        ],
+        "friction_points": "CRISIS START: Global RAM and GPU spot prices surge. CoreMem Inc. and Pixelation Corp. issue new, much higher price lists. Proxima KMS margins are decimated overnight. Finance department is in panic mode.",
+        "document_prompt_suggestions": [
+          "Generate an urgent email from Anika Sharma (EMP_007) to the board with the subject 'CRITICAL: BOM Cost Overrun >70% on Proxima'. Attach a spreadsheet showing the new component costs vs. the fixed sale price.",
+          "Create the project charter for 'Project Chimera' (PROJ_CHIMERA), authored by Isla de Groot (EMP_002).",
+          "Draft a risk assessment memo from the Legal department (EMP_008) as part of the 'Data Transparency Audit' project."
+        ]
+      },
+      "2025_Q2": {
+        "dates": "2025-04-01 to 2025-06-30",
+        "financials": {
+          "turnover_eur": 1250000,
+          "comment": "Trinity system launched to market. Proxima sales cease. High R&D and marketing spend."
+        },
+        "key_events": [
+          "Trinity System officially launched.",
+          "Major Sales team expansion (EMP_030, EMP_031).",
+          "Lazy sales exec (EMP_012) and underperforming SDR (EMP_047) leave."
+        ],
+        "friction_points": "THE SHENZHEN DEBATE BEGINS. With margins destroyed, Finance (EMP_007) and the COO (EMP_003) formally propose evaluating low-cost Chinese components. R&D (EMP_004, EMP_002) and Legal (EMP_008) fiercely resist, citing backdoor risks and brand damage to the 'Trinity' promise.",
+        "document_prompt_suggestions": [
+          "Generate the official press release announcing the launch of the Trinity System (KMS, HyperStore, Honeypot).",
+          "Create a transcript of a heated meeting between the board, Finance, Legal, and R&D regarding the 'Shenzhen Pivot'.",
+          "Draft a sales playbook for the new sales executives, detailing how to sell the Trinity System and overcome objections."
+        ]
+      },
+      "2025_Q3": {
+        "dates": "2025-07-01 to 2025-09-30",
+        "financials": {
+          "turnover_eur": 1250000,
+          "comment": "Slow initial uptake of Trinity. High cash burn continues."
+        },
+        "key_events": [
+          "'Inverse Graph Rag', 'Aura-ROI-Audit', and 'Trinity-OS-Hardening' projects begin.",
+          "Key hires in R&D (EMP_032, EMP_033, EMP_040).",
+          "Key departures from R&D (EMP_010) and Legal (EMP_046)."
+        ],
+        "friction_points": "THE LEGAL PRESSURE COOKER. Every department head, pressured by Finance to cut costs, begins amassing data to pressure the Legal department. Sales provides reports on client price sensitivity. R&D provides preliminary data on non-Chinese alternatives. Operations provides logistics cost models.",
+        "document_prompt_suggestions": [
+          "Generate the formal request from Finance (EMP_007) to Aura-Global for detailed performance metrics, kicking off the 'Aura-ROI-Audit'.",
+          "Create an email from the Head of Sales (EMP_005) to Legal, attaching anonymized client feedback stating that the Trinity price point is 'too high for a new system'.",
+          "Draft a research note from Yuki Tanaka (EMP_025) on the 'Inverse Graph Rag' concept for the CTO."
+        ]
+      },
+      "2025_Q4": {
+        "dates": "2025-10-01 to 2025-12-31",
+        "financials": {
+          "turnover_eur": 1250000,
+          "comment": "Trinity sales begin to gain traction. Total annual turnover: €5M."
+        },
+        "key_events": [
+          "Board formally approves budget for 'Shenzhen-Validation' project to run in 2026.",
+          "Sales Development Rep (EMP_039) hired."
+        ],
+        "friction_points": "The decision to proceed with the Shenzhen validation project is highly contentious. CTO Isla de Groot threatens to resign but is convinced to stay to lead the validation effort and ensure its integrity.",
+        "document_prompt_suggestions": [
+          "Generate the formal board resolution approving the 'Shenzhen-Validation' project, including a strict mandate for R&D and Legal oversight.",
+          "Create a legal memo from Mateo Dubois (EMP_008) to the board outlining the legal framework and risks for the validation project.",
+          "Write a Q4 sales report showing the first significant Trinity System sales to a German regional bank and a Dutch government agency."
+        ]
+      },
+      "2026_Q1": {
+        "dates": "2026-01-01 to 2026-03-31",
+        "financials": {
+          "turnover_eur": 1500000,
+          "comment": "Recovery begins. Trinity sales accelerating."
+        },
+        "key_events": [
+          "'Shenzhen-Validation' project (PROJ_SZN_VAL) begins. R&D team receives first samples of SZ-7881 motherboards.",
+          "'Aura-ROI-Audit' concludes, contract with Aura-Global is terminated."
+        ],
+        "friction_points": "Initial findings from the Shenzhen validation are complex. The hardware performs well in stress tests, but firmware analysis reveals undocumented, obfuscated code blocks, raising immediate red flags in R&D and Legal.",
+        "document_prompt_suggestions": [
+          "Generate the initial technical report from the 'Shenzhen-Validation' team (EMP_027, EMP_040) to the board. Subject: 'Preliminary Firmware Analysis of SZ-7881: Anomalies Detected'.",
+          "Create the final report for the 'Aura-ROI-Audit' (PROJ_AURA_AUDIT) recommending contract termination.",
+          "Write the legal notice of contract termination sent from Mateo Dubois (EMP_008) to Aura-Global."
+        ]
+      },
+      "2026_Q2": {
+        "dates": "2026-04-01 to 2026-06-30",
+        "financials": {
+          "turnover_eur": 1500000,
+          "comment": "Planned turnover target. Sales pipeline for Trinity looks very strong."
+        },
+        "key_events": [
+          "Company operating with 30 staff.",
+          "Legacy customer transition program begins in earnest, pitching Trinity to the existing Proxima maintenance contract holders."
+        ],
+        "friction_points": "The 'Shenzhen-Validation' project After a previous scare regarding a piece of undocumented code in the BIOS of the motherboard, after thorough examination it was determined to be a false alarm. However, the incident caused a significant delay in the project and put a strain on the R&D team.",
+        "document_prompt_suggestions": [
+          "Generate a BOARD-ONLY report from R&D (EMP_004) approving the use of the SZ-7881 motherboard in the Trinity System. Include a technical appendix by EMP_027 regarding the false alarm.",
+          "Create a presentation for the sales team outlining the strategy for converting legacy maintenance clients to the Trinity System.",
+          "Draft a series of hypothetical scenarios in a memo from the CEO (EMP_001) to the board, outlining the potential outcomes of the Shenzhen decision (e.g., 'Scenario A: Reject & Re-engineer', 'Scenario B: Neutralize & Monitor')."
+        ]
+      }
+    }
+  }
+}
