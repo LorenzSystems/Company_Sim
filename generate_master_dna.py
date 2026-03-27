@@ -1,3 +1,13 @@
+"""
+Phase 1: Corporate DNA Generator
+--------------------------------
+This script uses a high-reasoning LLM (e.g., Gemini 2.5 Pro) to architect the 
+"Corporate DNA" of Data Intelligence B.V. It produces a consistent roadmap 
+of personnel, projects, financials, and a 4-year timeline (2022-2026).
+
+This JSON output serves as the single source of truth for all subsequent 
+document and prompt generation phases.
+"""
 import requests
 import json
 import subprocess
@@ -8,16 +18,28 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- CONFIG ---
+# These values are loaded from environment variables (recommended) or defaults.
 PROJECT_ID = os.getenv("PROJECT_ID", "Google Cloud Project ID")
 LOCATION = os.getenv("LOCATION", "europe-west4")
 MODEL_ID = os.getenv("DNA_MODEL_ID", "gemini-2.5-pro") 
 DNA_OUTPUT_FILE = os.getenv("DNA_OUTPUT_FILE", "di_bv_master_dna.json")
+##############################################################################################
+# RATIONALE:
+# For this phase I use a top-end, expensive model. This is critical for maintaining 
+# the strict logical consistency of the Corporate DNA. Personnel, projects, and 
+# financials must align perfectly across the 4-year narrative.
 ##############################################################################################
 # Token via gcloud - you may want to type in your own token manually
 token = subprocess.check_output("gcloud auth print-access-token", shell=True).decode().strip()
 ##############################################################################################
 
 # --- THE ABSOLUTE CORPORATE BRIEF ---
+# This is the master prompt that builds the company narrative. 
+# It instructs the LLM to generate a JSON structure containing:
+# - Personnel (Old guard and new AI talent)
+# - Projects (Legacy retirement and Trinity buildup)
+# - Financials (The 2025 margin collapse)
+# - Timeline (48 months of consistent events)
 payload = {
     "contents": [{
         "role": "user",
@@ -195,9 +217,11 @@ response = requests.post(url, headers={"Authorization": f"Bearer {token}", "Cont
 
 try:
     result = response.json()
+    # Clean redundant markdown formatting from the LLM output
     raw_text = result['candidates'][0]['content']['parts'][0]['text']
     clean_json = raw_text.strip().strip('```json').strip('```').strip()
     
+    # Materialize the DNA JSON file for use in Phase 2
     with open(DNA_OUTPUT_FILE, "w") as f:
         f.write(clean_json)
     print("✅ MASTER DNA COMPLETED. No dilution. The company is now 'Real'.")

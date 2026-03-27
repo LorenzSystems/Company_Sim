@@ -1,3 +1,15 @@
+"""
+Phase 2: Document Prompt Orchestrator
+-------------------------------------
+A pure-Python deterministic engine that transforms the 'Corporate DNA' 
+into a 60,000-document Prompt Atlas. 
+
+This script handles the narrative "physics":
+- Distribution of document types (Invoices, Memos, Logs, etc.)
+- Temporal consistency (signing dates, maintenance cycles)
+- Narrative triggers (the 2025 margin crisis, the Trinity pivot)
+- Entity materialization for SQL/RAG evaluation.
+"""
 import json
 import random
 import os
@@ -66,6 +78,10 @@ SME_INDUSTRIES = [
 ]
 
 def get_time_score(label):
+    """
+    Normalizes a quarter label (e.g., '2022 Q1') into a sortable integer.
+    Used to ensure chronological integrity during prompt generation.
+    """
     parts = label.split()
     return int(parts[0]) * 10 + int(parts[1][1])
 
@@ -73,6 +89,10 @@ def generate_name():
     return f"{random.choice(prefixes)}{random.choice(cores)} {random.choice(suffixes)}"
 
 def normalize_to_q(date_str):
+    """
+    Converts ISO date strings (YYYY-MM-DD) from the DNA into the 'YYYY_QX' format
+    used by the internal narrative engine.
+    """
     # If it's already a Q-label (like "2022_Q1"), return as is
     if 'Q' in date_str.upper():
         return date_str
@@ -115,6 +135,8 @@ for i in range(1, 1001):
         "signup_date": signup,
         "maint_start_date": f"{int(signup[:4])+1} {signup[5:]}", # 12-Month Lag
         "sentiment_2025": sentiment,
+        # Profile: Determine risk profile based on sentiment
+        # (High 'STALLING' sentiment in 2025 drives the crisis data)
         "profile": "RISK" if sentiment == "STALLING" else "RELIABLE",
         "is_active": True
     })
@@ -432,10 +454,11 @@ with open(OUTPUT_FILE, "w") as f:
                 f"TONE: {author.get('writing_style', 'Technical')} | STAKES: Trinity System pricing (KMS €30k / HyperStore €20k / Honeypot €10k / Service Contract €5k), Trinity KMS, EU AI Act, US Cloud Act."
             )
 
-            # PRODUCTION RUN ENABLED
+            # PRODUCTION RUN: Writes the formatted prompt request to the JSONL file
+            # This file is consumed by Phase 3 (generate_full_documents.py)
             f.write(json.dumps({"request": {"contents": [{"role": "user", "parts": [{"text": prompt}] }], "generationConfig": {"response_mime_type": "application/json", "max_output_tokens": 8192}}}) + "\n")
 
             if (q_idx * docs_per_quarter + i + 1) % 5000 == 0:
                 print(f"📊 Progress: {q_idx * docs_per_quarter + i + 1}/{TOTAL_DOCS} | Quarter: {q_label} | Sample: {focus[:60]}...")
 
-print(f"✅ DRY RUN COMPLETE. Script is optimized and follows sequential narrative flow.")
+print(f"✅ ORCHESTRATION COMPLETE. 60,000 prompts generated and optimized for the sequential narrative flow.")

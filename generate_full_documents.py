@@ -1,3 +1,15 @@
+"""
+Phase 3: Asynchronous Document Generator (The Refinery)
+-------------------------------------------------------
+The final stage of the pipeline. This script consumes the 'Prompt Atlas' 
+(Phase 2) and uses a high-speed, cost-effective LLM (e.g., Gemini 2.0 Flash) 
+to generate the full body text for all 60,000 documents.
+
+Features:
+- Asynchronous batching for high throughput.
+- Error handling and side-file logging for 'ghost' (malformed) characters.
+- Maintains metadata integrity for RAG/Agentic evaluation.
+"""
 import json, asyncio, time, random, os
 from google import genai
 from google.genai import types
@@ -23,6 +35,7 @@ def get_processed_count():
         return sum(1 for _ in f)
 
 async def process_one(semaphore, line, i):
+    """Refines a single document prompt using the Vertex AI API."""
     async with semaphore:
         data = json.loads(line)
         for attempt in range(3): # Internal retry for transients
@@ -45,6 +58,7 @@ async def process_one(semaphore, line, i):
                     return data, "SUCCESS"
 
             except Exception as e:
+                # Handle rate limiting (429) and server-side transients (500)
                 if "429" in str(e) or "500" in str(e):
                     await asyncio.sleep(2 ** attempt + random.uniform(0, 1))
                     continue
