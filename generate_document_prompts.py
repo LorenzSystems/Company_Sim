@@ -188,21 +188,22 @@ with open(DNA_INPUT_FILE, "r") as f:
 core = dna_data.get('corporate_dna', dna_data.get('corporateDNA', {}))
 staff = core.get('staff', [])
 projects = core.get('projects', [])
-logs = list(core.get('timeline', {}).items()) 
-dna_suppliers = core['suppliers_and_contracts']['suppliers'] # <--- This is the birth of the list
+logs = core.get('quarterly_logs', [])
+num_quarters = len(logs)
+dna_suppliers = core['suppliers'] # <--- This is the birth of the list
 
 SUPPLIERS = []
 for i, s_info in enumerate(dna_suppliers):
-    s_id = s_info['id']
+    s_id = f"SUP_{i+1:03d}" # Deterministic ID generation
     is_risky_index = i in [2, 4, 5, 7] 
     profile = "RISK" if is_risky_index else "RELIABLE"
     
     name_from_dna = s_info['name']
+    # Clean up suffix for country hinting
     if "(" in name_from_dna:
         actual_suf = name_from_dna.split('(')[-1].split(')')[0] 
     else:
-        actual_suf = name_from_dna.split()[-1] # Fallback for Customers (B.V., etc.)
-
+        actual_suf = name_from_dna.split()[-1]
     SUPPLIERS.append({
         "id": s_id,
         "name": name_from_dna,
@@ -211,13 +212,27 @@ for i, s_info in enumerate(dna_suppliers):
         "supplier_since": normalize_to_q(s_info.get('supplier_since', '2022 Q1')),
         "note": s_info.get('note', "")
     })
+# Matrixing the External Contracts (Aura-Global, Logi-Flow)
+dna_contracts = core.get('external_contracts', [])
+CONTRACTS = []
+for i, c_info in enumerate(dna_contracts):
+    c_id = f"CON_{i+1:03d}"
+    CONTRACTS.append({
+        "id": c_id,
+        "name": c_info['contractor_name'],
+        "service": c_info.get('service', 'General Services'),
+        "status": c_info.get('status', 'Active'),
+        "start_date": c_info.get('start_date', '2022-01-01'),
+        "end_date": c_info.get('end_date')
+    })
  
 # --- 5. MATERIALIZE ENTITIES FOR SQL HARVESTING ---
 simulation_state = {
-    "generated_at": "2026-03-12", # Current Simulation Date
+    "generated_at": "2026-03-31", # Today's Forensic Cycle
     "customers": CUSTOMERS,
     "prospects": PROSPECTS,
-    "suppliers": SUPPLIERS # Captured from your DNA load
+    "suppliers": SUPPLIERS,
+    "contracts": CONTRACTS 
 }
 
 with open(ENTITY_STATE_FILE, "w") as f:
@@ -239,16 +254,21 @@ BAU_MAP = [
     {"type": "Sales Commission Payment", "producing": "Finance", "min_sec": 60, "interest": ["Finance", "Sales", "HR"], "target": "INTERNAL", "is_long": False},
     {"type": "Staff Onboarding Handbook / Policy", "producing": "HR", "min_sec": 10, "interest": ["Finance"], "target": "INTERNAL", "is_long": True},
     {"type": "Board Strategy / Performance Review", "producing": "Board", "min_sec": 100, "interest": ["Board"], "target": "INTERNAL", "is_long": True},
-    {"type": "Shenzhen Hardware Validation", "producing": "R&D", "min_sec": 60, "interest": ["Operations", "R&D"], "target": "INTERNAL", "is_long": True}
+    {"type": "Shenzhen Hardware Validation", "producing": "R&D", "min_sec": 60, "interest": ["Operations", "R&D"], "target": "INTERNAL", "is_long": True},
+    {"type": "Marketing Performance Review", "producing": "Sales", "min_sec": 30, "interest": ["Sales", "Finance"], "target": "CONTRACT", "is_long": False},
+    {"type": "Logistics Audit / SLA Check", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "Finance"], "target": "CONTRACT", "is_long": False},
+    {"type": "Contract Termination Notice / Legal Review", "producing": "Legal", "min_sec": 60, "interest": ["Legal", "Board", "Finance"], "target": "CONTRACT", "is_long": True}
 ]
 
 # --- 4. STATEFUL NARRATIVE ENGINE ---
 ENTITY_STATE = {} # Tracks {id: {"last_type": "...", "quarter": "..."}}
 
 # Forward-leaning Flows
+# Update FLOWS
 FLOWS = {
     "CUSTOMER": ["Sales Order", "Delivery Note", "Invoice", "Technical Maintenance Log"],
-    "SUPPLIER": ["Purchase Order", "Logistics Component Receipt", "Supplier Invoice (Inbound)"]
+    "SUPPLIER": ["Purchase Order", "Logistics Component Receipt", "Supplier Invoice (Inbound)"],
+    "CONTRACT": ["Marketing Performance Review", "Logistics Audit / SLA Check"]
 }
 
 # Unit Prices for Projections
@@ -274,21 +294,22 @@ def get_time_score(label):
 
 # --- 5. SEQUENTIAL ENGINE: CORE LOGIC ---
 
-def get_target_units(q_label):
-    q_data = core['timeline'].get(q_label, {})
-    turnover = q_data.get('financials', {}).get('turnover_eur', 0)
-    year = int(q_label.split('_')[0])
+def get_target_units(q_log):
+    # The log is now passed directly, no need for core['timeline']
+    turnover = q_log.get('financial_summary', {}).get('turnover_approx_eur', 0)
+    year = int(q_log['quarter'].split('-')[0]) # Note the hyphen swap
     price = PRICES["PROXIMA"] if year < 2025 else PRICES["TRINITY"]
     return max(1, turnover // price)
 
 # Pre-calculate targets for all quarters
-TARGETS = {q: get_target_units(q) for q, _ in logs}
+TARGETS = {q_log['quarter']: get_target_units(q_log) for q_log in logs}
 
 with open(OUTPUT_FILE, "w") as f:
     num_quarters = len(logs)
     docs_per_quarter = TOTAL_DOCS // num_quarters
     
-    for q_idx, (q_label, q_log) in enumerate(logs):
+    for q_idx, q_log in enumerate(logs):
+        q_label = q_log['quarter']
         current_q_score = get_time_score(q_label)
         year = current_q_score // 10
         
@@ -299,7 +320,7 @@ with open(OUTPUT_FILE, "w") as f:
         # 1. PROCUREMENT: Order ahead for NEXT quarter's sales (if not last quarter)
         procurement_docs = []
         if q_idx + 1 < num_quarters:
-            next_q_label = logs[q_idx+1][0]
+            next_q_label = logs[q_idx+1]['quarter']
             units_needed = TARGETS[next_q_label]
             for _ in range(units_needed):
                 for s in active_suppliers:
@@ -382,8 +403,8 @@ with open(OUTPUT_FILE, "w") as f:
             elif random.random() < 0.20: # PROJECTS
                 active_pool = []
                 for p in projects:
-                    p_start_score = get_time_score(normalize_to_q(p.get('start_date', '2022_Q1')))
-                    p_end_val = p.get('end_date', '2026_Q2')
+                    p_start_score = get_time_score(p.get('start_quarter', '2022-Q1'))
+                    p_end_val = p.get('end_quarter', '2026-Q2')
                     p_end_score = get_time_score(normalize_to_q(p_end_val)) if p_end_val != "Ongoing" else 20262
                     
                     if p_start_score <= current_q_score <= p_end_score:
@@ -391,10 +412,10 @@ with open(OUTPUT_FILE, "w") as f:
                         
                 if active_pool:
                     p_context = random.choice(active_pool)
-                    focus = f"PROJECT: {p_context['name']} | ENTITY: {client['name']} ({client_id}) | {p_context.get('description', '')}"
+                    focus = f"PROJECT: {p_context['project_name']} | ENTITY: {client['name']} ({client_id}) | {p_context.get('description', '')}"
                     producing_dept = p_context.get('lead_department', 'R&D')
                     interest_group = p_context.get('involved_departments', []) + [producing_dept]
-                    min_sec = 60 if p_context['name'] in ["Shenzhen-Validation", "Sovereign-OS-Hardening", "Board Strategy"] else 30
+                    min_sec = 60 if p_context['project_name'] in ["Shenzhen-Validation", "Sovereign-OS-Hardening", "Board Strategy"] else 30
                     is_long_form = True
                 else:
                     # Fallback to BAU
@@ -434,7 +455,7 @@ with open(OUTPUT_FILE, "w") as f:
             metadata = {
                 "id": client['id'],
                 "customer_name": client['name'],
-                "user_id": author['employee_id'],
+                "user_id": author['staff_id'],
                 "user_department": author['department'],
                 "interest_group": list(set(interest_group)),
                 "security_level": int(author.get('security_level', 30)),
@@ -451,7 +472,7 @@ with open(OUTPUT_FILE, "w") as f:
                 f"CONTEXT: {q_label} ({context_str}) | AUTHOR: {author['name']} ({author['title']})\n"
                 f"FOCUS: {focus}\n"
                 f"LENGTH: {'LONG-FORM: up to 5000 tokens.' if is_long_form else 'SHORT-FORM: up to 800 tokens.'}\n"
-                f"TONE: {author.get('writing_style', 'Technical')} | STAKES: Trinity System pricing (KMS €30k / HyperStore €20k / Honeypot €10k / Service Contract €5k), Trinity KMS, EU AI Act, US Cloud Act."
+                f"TONE: {author.get('writing_style')}"
             )
 
             # PRODUCTION RUN: Writes the formatted prompt request to the JSONL file

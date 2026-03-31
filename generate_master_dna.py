@@ -192,18 +192,17 @@ payload = {
               - QUARTERLY LOGS (17 Quarters): Specific technical/financial friction points for each period.
 
             7. PROJECTS (10 Detail-Heavy) - MUST BE IN A LOGICAL ORDER (2022-2026).
-              1. 'Air-Gap V3': Ensuring strict access controls, Hardening DI-OS kernel isolation. - pre 2022 start - on-going and changing emphasis over the entire timespan
-              2. 'Shenzhen-Validation': Reverse-engineering SZ-7881 firmware for backdoors. - 2026 start
-              3. 'Inverse Graph Rag': Moving beyond vector similarity to deterministic graph relationships. - mid 2025 start
-              4. 'The Data Transparency Issues': Internal audit of LLM training data for EU AI Act compliance. - early 2025 start - ongoing
-              5. 'The Coathanger': The metadata container for transparency of document and request life cycles. - mid 2024 start - ongoing.
-              6. 'LexiCore KMS Retirement': Phasing out and incorporating legacy 2010 lexical indexing with Proxima KMS Bayesian Inference. - 2011 start - 2012 closed.
-              7. 'Proxima KMS Retirement': Phasing out and incorporating Proxima KMS bayesian inddexing with AI-generated simile tagging. - 2023 start - 2025 closed.
-              8. 'Trinity KMS': Development of the next generation KMS based on GraphRAG architecture. - 2024 Q1 start - 2025 Q3 closed.
-              9. 'HyperStore': Scaling the storage and databases to multi-terabyte, high speed access with data security and 99,995% uptime. - 2025 Q1 start - 2025 Q3 closed.
-              10. 'Project Chimera': Integration of Shenzhen components into the 'Next Iteration of the KMS'.- 2025 Q2 start - ongoing
-              11. 'Aura-ROI-Audit': Financial investigation into Aura-Global marketing effectiveness. - 2025 Q3 start 2026 - Q1 closed. After extensive legal and finance considerations resulting in the termination of the contract.
-              12. 'Trinity-OS-Hardening': Developing sandbox/honeypot to prevent US Cloud Act exploitation. 2025-Q3 start - ongoing
+              1. 'LexiCore KMS Retirement': Phasing out and incorporating legacy 2010 lexical indexing with Proxima KMS Bayesian Inference. - 2021 Q1 start - 2022 Q2 closed.
+              2. 'Proxima KMS Retirement': Phasing out and incorporating Proxima KMS bayesian inddexing with AI-generated simile tagging. - 2023 Q1 start - 2025 Q1 closed.
+              3. 'The Coathanger': The metadata container for transparency of document and request life cycles. - 2024 Q1 start - ongoing.
+              4. 'Trinity KMS': Development of the next generation KMS based on GraphRAG architecture. - 2024 Q1 start - 2025 Q3 closed.
+              5. 'Inverse Graph Rag': Moving beyond vector similarity to deterministic graph relationships. - 2024 Q2 start
+              6. 'The Data Transparency Issues': Internal audit of LLM training data for EU AI Act compliance. - 2025 Q1 start - ongoing
+              7. 'HyperStore': Scaling the storage and databases to multi-terabyte, high speed access with data security and 99,995% uptime. - 2025 Q1 start - 2025 Q3 closed.
+              8. 'Project Chimera': Integration of Shenzhen components into the 'Next Iteration of the KMS'.- 2025 Q2 start - ongoing
+              9. 'Aura-ROI-Audit': Financial investigation into Aura-Global marketing effectiveness. - 2025 Q3 start 2026 Q1 closed. After extensive legal and finance considerations resulting in the termination of the contract.
+              10. 'Trinity-OS-Hardening': Developing sandbox/honeypot to prevent US Cloud Act exploitation. 2025 Q3 start - ongoing
+              11. 'Shenzhen-Validation': Reverse-engineering SZ-7881 firmware for backdoors. - 2026 start
 
             """
         }]
