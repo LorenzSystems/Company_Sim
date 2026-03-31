@@ -24,15 +24,20 @@ OUTPUT_FILE = os.getenv("DOC_OUTPUT_FILE", "./60K_REFINED_MASTER.jsonl")
 GHOST_FILE = os.getenv("DOC_GHOST_FILE", "./REFINERY_GHOSTS.jsonl") 
 
 PROJECT_ID = os.getenv("PROJECT_ID", "Google Cloud Project ID")
-LOCATION = os.getenv("LOCATION", "europe-west4")
+LOCATION = os.getenv("LOCATION", "asia-northeast1")
 MODEL_ID = os.getenv("DOCUMENT_MODEL_ID", "gemini-2.0-flash") 
 
 client = genai.Client(vertexai=True, project=PROJECT_ID, location=LOCATION)
 
 def get_processed_count():
-    if not os.path.exists(OUTPUT_FILE): return 0
-    with open(OUTPUT_FILE, 'r') as f:
-        return sum(1 for _ in f)
+    count = 0
+    if os.path.exists(OUTPUT_FILE):
+        with open(OUTPUT_FILE, 'r') as f:
+            count += sum(1 for _ in f)
+    if os.path.exists(GHOST_FILE):
+        with open(GHOST_FILE, 'r') as f:
+            count += sum(1 for _ in f)
+    return count
 
 async def process_one(semaphore, line, i):
     """Refines a single document prompt using the Vertex AI API."""
@@ -46,6 +51,7 @@ async def process_one(semaphore, line, i):
                     contents=prompt_text,
                     config=types.GenerateContentConfig(
                         temperature=0.7,
+                        max_output_tokens=8192,
                         response_mime_type="application/json"
                     )
                 )
