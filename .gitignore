@@ -1,6 +1,6 @@
 # Environment Variables
 .env
-
+.venv
 # Large Generated Artifacts (Private/Local only)
 60K_REFINED_MASTER.jsonl
 REFINERY_GHOSTS.jsonl
