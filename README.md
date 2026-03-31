@@ -1,6 +1,3 @@
-# WARNING - DO NOT USE THIS REPO UJTIL THIS WARNING HAS BEEN REMOVED, I HAVE UNCOVERED A MAJOR ISSUE WITH THE PROMPT GENERATION PROCESS
-*This issue causes ever document to be tied to a 2025 base :STAKES: statement, and that kills the timeline by injecting todays issues into every prompt .... I am in the process of repairing it ... 
-
 # The Lorenz AI Benchmark (Evaluation Set)
 
 This repository contains the **Test Data Generation Software**, the **60,000 Prompt Atlas**, and the **Company DNA Framework** developed by me for testing the Lorenz Knowledge Management System. 
