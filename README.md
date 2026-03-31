@@ -1,3 +1,6 @@
+# WARNING - DO NOT USE THIS REPO UJTIL THIS WARNING HAS BEEN REMOVED, I HAVE UNCOVERED A MAJOR ISSUE WITH THE PROMPT GENERATION PROCESS
+*This issue causes ever document to be tied to a 2025 base :STAKES: statement, and that kills the timeline by injecting todays issues into every prompt .... I am in the process of repairing it ... 
+
 # The Lorenz AI Benchmark (Evaluation Set)
 
 This repository contains the **Test Data Generation Software**, the **60,000 Prompt Atlas**, and the **Company DNA Framework** developed by me for testing the Lorenz Knowledge Management System. 
@@ -36,15 +39,7 @@ The process is divided into three distinct phases:
 - Python 3.10+
 - Google Cloud Vertex AI access (configured via `gcloud`) - or your own alternative LLM - local or provider based
 - `.env` file with your credentials (see `.env.example`)
-
-### Installation
-```bash
-pip install -r requirements.txt
-```
-
-### Running the Benchmark
-1.  **Generate Corporate DNA**: `python generate_master_dna.py`
-2.  **Review & Manually Edit DNA**: (Crucial step!)
+ Edit DNA**: (Crucial step!)
 3.  **Generate Prompts**: `python generate_document_prompts.py`
 4.  **Generate Documents**: `python generate_full_documents.py`
 
