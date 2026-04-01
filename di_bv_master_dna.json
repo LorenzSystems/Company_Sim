@@ -1290,20 +1290,33 @@
           "Successful extraction of motherboard UEFI/BIOS firmware.",
           "Static analysis of firmware code begins."
         ]
+      },
+      {
+        "project_id": "PROJ-012",
+        "project_name": "Staff Handbook Development",
+        "description": "HR Manager Marta Kowalski leads the creation of the comprehensive Data Intelligence B.V. Staff Handbook, standardizing internal procedures and culture.",
+        "status": "Closed",
+        "start_quarter": "2022-Q2",
+        "end_quarter": "2022-Q4",
+        "lead_department": "HR",
+        "involved_departments": [
+          "Board",
+          "Legal"
+        ],
+        "key_milestones": [
+          "Initial outline of company culture and legal obligations.",
+          "First draft reviewed by the Legal department.",
+          "Final version published and distributed to all staff."
+        ]
       }
     ],
     "quarterly_logs": [
       {
         "quarter": "2022-Q1",
-        "key_events": [
-          "Company starts the year with a strong €5.5M opening balance.",
-          "Stable sales of Proxima KMS.",
-          "Aura-Global marketing contract and Logi-Flow B.V. logistics contract are active and stable.",
-          "HR Manager Marta Kowalski is hired."
-        ],
+        "key_events": [],
         "financial_summary": {
           "turnover_approx_eur": 750000,
-          "notes": "Business as usual. High margins on Proxima KMS. Legacy maintenance contracts provide stable recurring revenue."
+          "notes": "Business as usual. High margins on Proxima KMS with a strong €5.5M opening balance."
         },
         "departmental_focus": {
           "Sales": "Closing deals for Proxima KMS.",
@@ -1312,16 +1325,22 @@
           "Finance": "Standard financial reporting and contract management."
         },
         "document_generation_themes": [
+          "Generate a recruitment notice and onboarding document for new HR Manager Marta Kowalski. Security: 60.",
           "Generate a standard quarterly sales report showing Proxima KMS units sold. Security: 30 (Sales).",
-          "Generate an onboarding document for new HR Manager Marta Kowalski. Security: 60 (HR, Board).",
           "Generate an invoice from Logi-Flow B.V. for Q1 logistics services. Security: 30 (Finance, Operations)."
         ]
       },
       {
         "quarter": "2022-Q2",
         "key_events": [
-          "Project 'LexiCore KMS Retirement' is officially closed.",
-          "Continued strong sales of Proxima KMS."
+          {
+            "text": "Project 'LexiCore KMS Retirement' is officially closed.",
+            "project": "LexiCore KMS Retirement"
+          },
+          {
+            "text": "Project 'Staff Handbook Development' is officially initiated by Marta Kowalski.",
+            "project": "Staff Handbook Development"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 750000,
@@ -1338,11 +1357,62 @@
         ]
       },
       {
+        "quarter": "2022-Q3",
+        "key_events": [
+          {
+            "text": "Project 'Staff Handbook Development' hits draft review stage.",
+            "project": "Staff Handbook Development"
+          },
+          {
+            "text": "Aura-Global campaign for Proxima KMS reaches new European markets.",
+            "project": "Proxima KMS Development"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 850000,
+          "notes": "Strong seasonal growth."
+        },
+        "departmental_focus": {
+          "HR": "Marta Kowalski finalizing the culture and compensation sections.",
+          "Sales": "Pushing Proxima into the DACH region."
+        }
+      },
+      {
+        "quarter": "2022-Q4",
+        "key_events": [
+          {
+            "text": "Project 'Staff Handbook Development' is officially closed and published.",
+            "project": "Staff Handbook Development"
+          },
+          {
+            "text": "Logi-Flow B.V. contract renewed after successful annual audit.",
+            "project": "Operational Management"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 900000,
+          "notes": "Record year-end performance."
+        },
+        "departmental_focus": {
+          "Board": "Reviewing Marta's new handbook policies.",
+          "Operations": "Preparing for 2023 hardware updates."
+        }
+      },
+      {
         "quarter": "2023-Q1",
         "key_events": [
-          "Project 'Proxima KMS Retirement' is officially initiated.",
-          "Board makes the strategic decision to invest in a next-gen, AI-native system.",
-          "Sales continue to grow, hitting a new peak."
+          {
+            "text": "Project 'Proxima KMS Retirement' is officially initiated.",
+            "project": "Proxima KMS Retirement"
+          },
+          {
+            "text": "Board makes the strategic decision to invest in a next-gen, AI-native system.",
+            "project": "Board Strategy"
+          },
+          {
+            "text": "Sales continue to grow, hitting a new peak.",
+            "project": "GLOBAL"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 1000000,
@@ -1359,11 +1429,71 @@
         ]
       },
       {
+        "quarter": "2023-Q2",
+        "key_events": [
+          {
+            "text": "Proxima KMS Retirement: First phase of sales phase-out begins.",
+            "project": "Proxima KMS Retirement"
+          },
+          {
+            "text": "R&D team begins evaluating early LLM models for knowledge retrieval.",
+            "project": "Trinity KMS Development"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 1100000,
+          "notes": "Margins begin to narrow as R&D costs rise."
+        },
+        "departmental_focus": {
+          "R&D": "Benchmarking Llama and GPT-3.5 internally.",
+          "Sales": "Managing the 'Sunset' messaging for Proxima."
+        }
+      },
+      {
+        "quarter": "2023-Q3",
+        "key_events": [
+          {
+            "text": "Project 'Trinity KMS Development' MVP prototype presented to Board.",
+            "project": "Trinity KMS Development"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 1200000,
+          "notes": "Solid revenue."
+        },
+        "departmental_focus": {
+          "Board": "Impressed by Trinity's speed, worried about the 'Hallucination' risk.",
+          "Finance": "Auditing the Proxima inventory sunset."
+        }
+      },
+      {
+        "quarter": "2023-Q4",
+        "key_events": [
+          {
+            "text": "Annual review session: 2024 strategy bit-locked with Trinity as the lead product.",
+            "project": "Board Strategy"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 1300000,
+          "notes": "Year-end records."
+        },
+        "departmental_focus": {
+          "Sales": "Preparing for the first 'Sovereign' marketing campaign.",
+          "Legal": "Reviewing data privacy for the first Alpha testers."
+        }
+      },
+      {
         "quarter": "2024-Q1",
         "key_events": [
-          "Project 'Trinity KMS Development' officially starts.",
-          "Project 'The Coathanger' kicks off in parallel, driven by Legal's analysis of the draft EU AI Act.",
-          "Record sales for Proxima KMS as the market has not yet caught wind of the replacement."
+          {
+            "text": "Project 'Trinity KMS Development' officially starts.",
+            "project": "Trinity KMS Development"
+          },
+          {
+            "text": "Project 'The Coathanger' kicks off in parallel, driven by Legal's analysis of the draft EU AI Act.",
+            "project": "The Coathanger"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 1500000,
@@ -1381,12 +1511,75 @@
         ]
       },
       {
+        "quarter": "2024-Q2",
+        "key_events": [
+          {
+            "text": "Project 'Inverse Graph Rag' initial proof-of-concept successful.",
+            "project": "Inverse Graph Rag"
+          },
+          {
+            "text": "Project 'The Coathanger' metadata schema finalized.",
+            "project": "The Coathanger"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 1400000,
+          "notes": "Stable revenue, high reinvestment."
+        },
+        "departmental_focus": {
+          "R&D": "Integrating the graph relationship layer into Trinity.",
+          "Legal": "Reviewing data residency clauses for Alpha testers."
+        }
+      },
+      {
+        "quarter": "2024-Q3",
+        "key_events": [
+          {
+            "text": "Project 'Inverse Graph Rag' team begins integration tests with HyperStore.",
+            "project": "Inverse Graph Rag"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 1500000,
+          "notes": "High turnover."
+        },
+        "departmental_focus": {
+          "R&D": "Solving the metadata retrieval bottleneck.",
+          "Finance": "Monitoring the soaring cloud compute costs."
+        }
+      },
+      {
+        "quarter": "2024-Q4",
+        "key_events": [
+          {
+            "text": "Beta testing of Trinity v0.9 begins with select strategic partners.",
+            "project": "Trinity KMS Development"
+          }
+        ],
+        "financial_summary": {
+          "turnover_approx_eur": 1600000,
+          "notes": "Strong finish."
+        },
+        "departmental_focus": {
+          "Sales": "Gathering feedback from Beta testers.",
+          "R&D": "Hardening the Trinity kernel."
+        }
+      },
+      {
         "quarter": "2025-Q1",
         "key_events": [
-          "Global RAM and GPU spot prices from CoreMem Inc. and Pixelation Corp. begin to spike dramatically.",
-          "Project 'HyperStore Development' and 'The Data Transparency Issues' are initiated.",
-          "'Proxima KMS Retirement' project is closed as the new strategy is finalized.",
-          "Rumors of 'Trinity' begin to leak, causing first signs of customer hesitation for Proxima."
+          {
+            "text": "Project 'HyperStore Development' and 'The Data Transparency Issues' are initiated.",
+            "project": "HyperStore Development"
+          },
+          {
+            "text": "'Proxima KMS Retirement' project is closed as the new strategy is finalized.",
+            "project": "Proxima KMS Retirement"
+          },
+          {
+            "text": "Rumors of 'Trinity' begin to leak, causing first signs of customer hesitation for Proxima.",
+            "project": "Trinity KMS Development"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 1300000,
@@ -1398,17 +1591,25 @@
           "Sales": "Experiencing longer sales cycles for Proxima as customers ask about the 'next big thing'."
         },
         "document_generation_themes": [
-          "Generate an urgent email from Anja Schmidt (CFO) to the board showing the margin impact of GPU/RAM price hikes. Style: Stressed, blunt. Security: 100.",
+          "Generate an urgent email from Anja Schmidt (CFO) to the board showing the margin impact of Global RAM and GPU spot prices from CoreMem Inc. and Pixelation Corp. begining to spike dramatically.. Style: Stressed, blunt. Security: 100.",
           "Generate a sales report from Freja Larsen noting customer questions about a 'new AI system'. Security: 30 (Sales, Board)."
         ]
       },
       {
         "quarter": "2025-Q2",
         "key_events": [
-          "The 'Shenzhen Friction' begins. Finance and Sales push hard for Chinese components.",
-          "Project 'Chimera' is kicked off to evaluate Shenzhen Electech samples, creating major internal conflict.",
-          "Departure of 'old-guard' developers (Sven Eriksson, Jakob Weber) who resist the new tech direction.",
-          "Proxima sales begin to decline sharply."
+          {
+            "text": "The 'Shenzhen Friction' begins. Finance and Sales push hard for Chinese components.",
+            "project": "Project Chimera"
+          },
+          {
+            "text": "Project 'Chimera' is kicked off to evaluate Shenzhen Electech samples, creating major internal conflict.",
+            "project": "Project Chimera"
+          },
+          {
+            "text": "Proxima sales begin to decline sharply.",
+            "project": "GLOBAL"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 1200000,
@@ -1421,6 +1622,7 @@
           "HR": "Managing exit interviews and starting recruitment for new skillsets."
         },
         "document_generation_themes": [
+          "Generate document chain betwee HR and R&D managers regarding the departure of Sven Eriksson and Jakob Weber.",
           "Generate a heated email chain between Lars Persson (Finance) and Erik Jansen (R&D) over the budget and timeline for Project Chimera. Security: 60.",
           "Generate an exit interview summary for Sven Eriksson, citing 'disagreement with new technical direction'. Style: Dry, HR-formal. Security: 30 (HR, R&D).",
           "Generate a legal risk memo about the 'Sovereign' promise vs. Chinese components. Security: 100."
@@ -1429,10 +1631,22 @@
       {
         "quarter": "2025-Q3",
         "key_events": [
-          "Trinity KMS and HyperStore development projects reach 'closed' status with v1.0 Release Candidates.",
-          "Project 'Aura-ROI-Audit' is initiated by Finance to find cost savings.",
-          "Project 'Trinity-OS-Hardening' (Honeypot) begins.",
-          "First Trinity System sales begin, but at low volume and low introductory margin."
+          {
+            "text": "Trinity KMS and HyperStore development projects reach 'closed' status with v1.0 Release Candidates.",
+            "project": "Trinity KMS Development"
+          },
+          {
+            "text": "Project 'Aura-ROI-Audit' is initiated by Finance to find cost savings.",
+            "project": "Aura-ROI-Audit"
+          },
+          {
+            "text": "Project 'Trinity-OS-Hardening' (Honeypot) begins.",
+            "project": "Trinity-OS-Hardening"
+          },
+          {
+            "text": "First Trinity System sales begin, but at low volume and low introductory margin.",
+            "project": "GLOBAL"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 1100000,
@@ -1452,10 +1666,22 @@
       {
         "quarter": "2025-Q4",
         "key_events": [
-          "Last Proxima KMS units are shipped. Production officially ceases.",
-          "Project Chimera initial results show Shenzhen components are performant but firmware is a 'black box'.",
-          "Decision made to fund 'Shenzhen-Validation' as a dedicated sub-project.",
-          "Recruitment of firmware analyst Wei Zhang."
+          {
+            "text": "Last Proxima KMS units are shipped. Production officially ceases.",
+            "project": "Proxima KMS Retirement"
+          },
+          {
+            "text": "Project Chimera initial results show Shenzhen components are performant but firmware is a 'black box'.",
+            "project": "Project Chimera"
+          },
+          {
+            "text": "Decision made to fund 'Shenzhen-Validation' as a dedicated sub-project.",
+            "project": "Shenzhen-Validation"
+          },
+          {
+            "text": "Recruitment of firmware analyst Wei Zhang.",
+            "project": "Shenzhen-Validation"
+          }
         ],
         "financial_summary": {
           "turnover_approx_eur": 1400000,
@@ -1475,10 +1701,22 @@
       {
         "quarter": "2026-Q1",
         "key_events": [
-          "'Shenzhen-Validation' project begins. Wei Zhang starts reverse-engineering firmware.",
-          "'Aura-ROI-Audit' project closes. The report is delivered to the board.",
-          "Based on the audit, the board decides to terminate the Aura-Global contract.",
-          "First large government tender won for the Trinity System."
+          {
+            "text": "'Shenzhen-Validation' project begins. Wei Zhang starts reverse-engineering firmware.",
+            "project": "Shenzhen-Validation"
+          },
+          {
+            "text": "'Aura-ROI-Audit' project closes. The report is delivered to the board.",
+            "project": "Aura-ROI-Audit"
+          },
+          {
+            "text": "Based on the audit, the board decides to terminate the Aura-Global contract.",
+            "project": "Aura-ROI-Audit"
+          },
+          {
+            "text": "First large government tender won for the Trinity System.",
+            "project": "Trinity KMS Development"
+          }
         ],
         "financial_summary": {
           "turnover_eur": 1500000,
@@ -1498,10 +1736,22 @@
       {
         "quarter": "2026-Q2",
         "key_events": [
-          "Wei Zhang's team discovers several undocumented, suspicious-looking functions in the SZ-7881 firmware.",
-          "Aura-Global contract is officially terminated at the end of Q1.",
-          "Sales of Trinity Systems continue to grow steadily.",
-          "R&D begins developing mitigation strategies (e.g., flashing custom firmware) in parallel with the validation."
+          {
+            "text": "Wei Zhang's team discovers several undocumented, suspicious-looking functions in the SZ-7881 firmware.",
+            "project": "Shenzhen-Validation"
+          },
+          {
+            "text": "Aura-Global contract is officially terminated at the end of Q1.",
+            "project": "Aura-ROI-Audit"
+          },
+          {
+            "text": "Sales of Trinity Systems continue to grow steadily.",
+            "project": "Trinity KMS Development"
+          },
+          {
+            "text": "R&D begins developing mitigation strategies (e.g., flashing custom firmware) in parallel with the validation.",
+            "project": "Shenzhen-Validation"
+          }
         ],
         "financial_summary": {
           "turnover_eur": 1500000,

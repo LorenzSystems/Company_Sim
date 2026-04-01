@@ -19,8 +19,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- 1. CORE VARIABLES ---
-TOTAL_DOCS = 60000
-OUTPUT_FILE = os.getenv("DOC_PROMPT_FILE", "60K_document_prompts.jsonl")
+TOTAL_DOCS = 30000
+OUTPUT_FILE = os.getenv("DOC_PROMPT_FILE", "30K_document_prompts.jsonl")
 DNA_INPUT_FILE = os.getenv("DNA_INPUT_FILE", "di_bv_master_dna.json")
 ENTITY_STATE_FILE = os.getenv("DOC_ENTITY_FILE", "sim_entities_state.json")
 
@@ -252,15 +252,27 @@ BAU_MAP = [
     {"type": "Logistics Component Receipt", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "Finance"], "target": "SUPPLIER", "is_long": False},
     {"type": "Bill of Materials (BOM)", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "Finance", "R&D"], "target": "INTERNAL", "is_long": False},
     {"type": "Sales Commission Payment", "producing": "Finance", "min_sec": 60, "interest": ["Finance", "Sales", "HR"], "target": "INTERNAL", "is_long": False},
-    {"type": "Staff Onboarding Handbook / Policy", "producing": "HR", "min_sec": 10, "interest": ["Finance"], "target": "INTERNAL", "is_long": True},
     {"type": "Board Strategy / Performance Review", "producing": "Board", "min_sec": 100, "interest": ["Board"], "target": "INTERNAL", "is_long": True},
-    {"type": "Shenzhen Hardware Validation", "producing": "R&D", "min_sec": 60, "interest": ["Operations", "R&D"], "target": "INTERNAL", "is_long": True},
     {"type": "Marketing Performance Review", "producing": "Sales", "min_sec": 30, "interest": ["Sales", "Finance"], "target": "CONTRACT", "is_long": False},
     {"type": "Logistics Audit / SLA Check", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "Finance"], "target": "CONTRACT", "is_long": False},
     {"type": "Contract Termination Notice / Legal Review", "producing": "Legal", "min_sec": 60, "interest": ["Legal", "Board", "Finance"], "target": "CONTRACT", "is_long": True}
 ]
 
-# --- 4. STATEFUL NARRATIVE ENGINE ---
+# --- PROJECT:STRESS POINT TUPLES ---
+PROJECT_STRESS_MAP = {
+    "LexiCore KMS Retirement": "Legacy platform decommissioning friction / customer migration stress.",
+    "Proxima KMS Retirement": "End-of-Life margin pressure / future pivot uncertainty.",
+    "The Coathanger": "EU AI Act transparency requirements / auditability anxiety.",
+    "Trinity KMS Development": "Intense engineering pressure to hit v1.0-RC1 release window.",
+    "Inverse Graph Rag": "Theoretical R&D pressure to solve the V-RAG hallucination rift.",
+    "The Data Transparency Issues": "Legal uncertainty regarding LLM training data provenance.",
+    "HyperStore Development": "Technical performance anxiety / 99.995% uptime reliability stress.",
+    "Project Chimera": "Controversial margin-recovery / Shenzhen supply chain trust crisis.",
+    "Aura-ROI-Audit": "Forensic investigative pressure / contract termination risk.",
+    "Trinity-OS-Hardening": "Security hardening against external exploitation / US Cloud Act risk.",
+    "Shenzhen-Validation": "CRITICAL: Firmware reverse-engineering / searching for hidden backdoors.",
+    "Staff Handbook Development": "Procedural standardization and company culture alignment."
+}
 ENTITY_STATE = {} # Tracks {id: {"last_type": "...", "quarter": "..."}}
 
 # Forward-leaning Flows
@@ -356,6 +368,8 @@ with open(OUTPUT_FILE, "w") as f:
         for i in range(docs_per_quarter):
             is_long_form = False
             debt_bucket = 0
+            p_context = None
+            p_name = ""
             
             # 1. IDENTIFY THE ENTITY FIRST
             if i < len(priority_pool):
@@ -415,7 +429,14 @@ with open(OUTPUT_FILE, "w") as f:
                     focus = f"PROJECT: {p_context['project_name']} | ENTITY: {client['name']} ({client_id}) | {p_context.get('description', '')}"
                     producing_dept = p_context.get('lead_department', 'R&D')
                     interest_group = p_context.get('involved_departments', []) + [producing_dept]
-                    min_sec = 60 if p_context['project_name'] in ["Shenzhen-Validation", "Sovereign-OS-Hardening", "Board Strategy"] else 30
+                    
+                    # SECURITY OVERRIDE (Marta's Handbook = Level 10)
+                    if p_context['project_name'] == "Staff Handbook Development":
+                        min_sec = 10
+                    elif p_context['project_name'] in ["Shenzhen-Validation", "Sovereign-OS-Hardening", "Board Strategy"]:
+                        min_sec = 60
+                    else:
+                        min_sec = 30
                     is_long_form = True
                 else:
                     # Fallback to BAU
@@ -426,7 +447,7 @@ with open(OUTPUT_FILE, "w") as f:
             else: # STANDARD BAU
                 eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"]]
                 bau = random.choice(eligible_bau)
-                bau_type, is_long_form, focus, producing_dept, interest_group, min_sec = bau['type'], bau['is_long'], f"BAU: {bau['type']}", bau['producing'], bau['interest'], bau['min_sec']            # Shared Metadata & Prompt Logic
+                bau_type, is_long_form, focus, producing_dept, interest_group, min_sec = bau['type'], bau['is_long'], f"BAU: {bau['type']}", bau['producing'], bau['interest'], bau['min_sec']
 
             # 1. First, define the "Active Staff" for THIS specific quarter
             # We assume your staff objects have 'start_date' and 'end_date' in "YYYY_QX" format
@@ -465,7 +486,42 @@ with open(OUTPUT_FILE, "w") as f:
                 "country_hint": suffix_to_country.get(client.get('suffix') or client['name'].split()[-1].replace('(', '').replace(')', ''), "?")
             }
             
-            context_str = f"Events: {', '.join(q_log.get('key_events', []))} | Friction: {q_log.get('friction_points', '')}"
+             # 1. Lore-Critical Guardrail: Hard-Exclude ALL standard BAU from the Lore injection.
+            # Only Projects or explicit High-Security/Debtor escalations see the Events.
+            is_lore_critical = (not focus.startswith("BAU:") and 
+                                (producing_dept in ["Board", "Legal", "R&D", "RANDD"] 
+                                 or metadata["security_level"] >= 100 
+                                 or "DEBTOR ESCALATION" in focus))
+
+            # --- THE RE-MASTERED PROJECT-ENCODED FIREWALL ---
+            raw_events = q_log.get('key_events', [])
+            p_name = p_context['project_name'] if p_context else ""
+            
+            # 1. Project-Matched Event Filtration
+            formatted_events = []
+            for e in raw_events:
+                if isinstance(e, dict):
+                    # Only show project-specific lore. ZERO BLEED.
+                    if p_name and e.get('project') == p_name: 
+                        formatted_events.append(e['text'])
+                    elif producing_dept in ["Board", "Legal"] or metadata["security_level"] >= 100:
+                        # Board/Legal witness the global status
+                        formatted_events.append(e['text'])
+                else:
+                    # Legacy support for older quarters
+                    if is_lore_critical: formatted_events.append(e)
+
+            # 2. Precision Context Injection
+            dept_focus = q_log.get('departmental_focus', {})
+            local_context = dept_focus.get(producing_dept, "")
+            
+            if is_lore_critical:
+                # Tighten stress to the project-specific mission
+                current_friction = PROJECT_STRESS_MAP.get(p_name, "Steady Strategic Alignment")
+                context_str = f"Specific Focus: {local_context} | Events: {', '.join(formatted_events)} | Friction: {current_friction}"
+            else:
+                context_str = f"Operational Context: {local_context or 'Standard BAU Operational Cycle'}"
+            
             prompt = (
                 f"Generate an internal document for Data Intelligence B.V. as a JSON object.\n"
                 f"REQUIRED SCHEMA: {{\"file\": \"Full body text\", \"metadata\": {json.dumps(metadata)}}}\n"

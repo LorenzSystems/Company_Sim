@@ -24,7 +24,7 @@ OUTPUT_FILE = os.getenv("DOC_OUTPUT_FILE", "./60K_REFINED_MASTER.jsonl")
 GHOST_FILE = os.getenv("DOC_GHOST_FILE", "./REFINERY_GHOSTS.jsonl") 
 
 PROJECT_ID = os.getenv("PROJECT_ID", "Google Cloud Project ID")
-LOCATION = os.getenv("LOCATION", "asia-northeast1")
+LOCATION = os.getenv("LOCATION", "europe-west4")
 MODEL_ID = os.getenv("DOCUMENT_MODEL_ID", "gemini-2.0-flash") 
 
 client = genai.Client(vertexai=True, project=PROJECT_ID, location=LOCATION)
@@ -43,6 +43,7 @@ async def process_one(semaphore, line, i):
     """Refines a single document prompt using the Vertex AI API."""
     async with semaphore:
         data = json.loads(line)
+        data['line_index'] = i 
         for attempt in range(3): # Internal retry for transients
             try:
                 prompt_text = data['request']['contents'][0]['parts'][0]['text']
@@ -107,7 +108,7 @@ async def main():
             if not chunk: break
 
             # Create tasks for this specific chunk
-            tasks = [process_one(semaphore, line, i + skip_to + count) for i, line in enumerate(chunk)]
+            tasks = [process_one(semaphore, line, i + skip_to + count + ghost_count) for i, line in enumerate(chunk)]
             
             # Use as_completed to process quickly as they finish
             for task in asyncio.as_completed(tasks):
