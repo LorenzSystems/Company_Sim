@@ -25,7 +25,7 @@ GHOST_FILE = os.getenv("DOC_GHOST_FILE", "./REFINERY_GHOSTS.jsonl")
 
 PROJECT_ID = os.getenv("PROJECT_ID", "Google Cloud Project ID")
 LOCATION = os.getenv("LOCATION", "europe-west4")
-MODEL_ID = os.getenv("DOCUMENT_MODEL_ID", "gemini-2.0-flash") 
+MODEL_ID = os.getenv("DOCUMENT_MODEL_ID", "gemini-2.5-flash-lite") 
 
 client = genai.Client(vertexai=True, project=PROJECT_ID, location=LOCATION)
 

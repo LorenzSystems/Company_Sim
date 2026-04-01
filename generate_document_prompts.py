@@ -426,6 +426,13 @@ with open(OUTPUT_FILE, "w") as f:
                         
                 if active_pool:
                     p_context = random.choice(active_pool)
+                    
+                    # --- UNIVERSAL PROJECT ENTITY LOCK ---
+                    # All project-related work is internal to Data Intelligence B.V.
+                    client_id = "DI-INTERNAL"
+                    client = {"id": "DI-INTERNAL", "name": "Data Intelligence B.V.", "suffix": "B.V."}
+                    role_type = "INTERNAL"
+                    
                     focus = f"PROJECT: {p_context['project_name']} | ENTITY: {client['name']} ({client_id}) | {p_context.get('description', '')}"
                     producing_dept = p_context.get('lead_department', 'R&D')
                     interest_group = p_context.get('involved_departments', []) + [producing_dept]
