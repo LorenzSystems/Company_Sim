@@ -17,28 +17,33 @@ The default simulation environment (**Data Intelligence B.V.**) isn't just a col
 
 ## Digital Twin Generation Workflow
 
-The process is divided into three distinct phases:
+The process is divided into five distinct phases:
+## Setup & Usage
+
+0.  **Phase 0: Environment Setup** 
+    - Copy `.env.example` to `.env` and configure your GCP variables and model assignments.
+    - `cp .env.example .env`
 
 1.  **Phase 1: `generate_master_dna.py`**
     - Uses a high-reasoning model (e.g., `gemini-2.5-pro`) to architect the company's "Corporate DNA".
-    - **IMPORTANT**: Once the DNA is generated, you **MUST** manually review and edit it to ensure logical consistency. Even top-tier models can make errors. Review the output JSON thoroughly and correct any issues before proceeding.
+   - Audit and modify `di_bv_master_dna.json` to define your characters, projects, and corporate narrative.
+    - **IMPORTANT**: Once the DNA is generated, you **MUST** manually review and edit it to ensure logical consistency. Even top-tier models can make errors. Review the output JSON thoroughly and correct any issues before proceeding..
 
 2.  **Phase 2: `generate_document_prompts.py`**
+    - Audit the `generate_document_prompts.py` file to ensure logical consistency. ther may be a need to carefully set up mapppings if you are going to create your own specific dataset.
     - Orchestrates 60,000 document prompts based on the Timeline and Corporate DNA using **pure Python logic** (no LLM required).
     - Logic ensures temporal consistency and narrative cohesion.
 
 3.  **Phase 3: `generate_full_documents.py`**
-    - An asynchronous generator that uses a fast, cost-effective model (e.g., `gemini-2.0-flash`) to generate the full body text for each prompt.
+    - An asynchronous generator that uses a fast, cost-effective model (e.g., `gemini-2.5-flash-lite`) to generate the full body text for each prompt.
+    - Also creates a file of "entities" which were used to create the documents. This is useful for creating entity tables in sql, and as a reminder sheet when testing the dataset.
 
-## Setup & Usage
+4.  **Phase 4: `document_file_clean.py`**
+    - strips the prompt data, tidies up the document for submission to the RAG system, and creates silo files for certain classes of document.
 
-### Prerequisites
-- Python 3.10+
-- Google Cloud Vertex AI access (configured via `gcloud`) - or your own alternative LLM - local or provider based
-- `.env` file with your credentials (see `.env.example`)
- Edit DNA**: (Crucial step!)
-3.  **Generate Prompts**: `python generate_document_prompts.py`
-4.  **Generate Documents**: `python generate_full_documents.py`
+5.  **Phase 5: `ghost_queue.py`**
+    - Use the index reference in the "GHOSTS" file to create a small queue of the failed document prompts to be re-submitted to the generator, witth the new file, then process that file at Phase 4 **(Don't forget to change the file names in .env before running the script)**
+
 
 ## License & Attribution
 

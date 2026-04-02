@@ -4,8 +4,9 @@
 # Large Generated Artifacts (Private/Local only)
 *_MASTER.jsonl
 *_GHOSTS.jsonl
-
+full_queue.jsonl
 # Public Assets (The core benchmark data)
+!30K_document_prompts.jsonl
 !60K_document_prompts.jsonl
 !sim_entities_state.json
 

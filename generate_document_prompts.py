@@ -19,7 +19,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- 1. CORE VARIABLES ---
-TOTAL_DOCS = 30000
+# === 🧬 Sovereign Project Constants (April 2nd) ===
+TOTAL_DOCS = int(os.getenv("TOTAL_DOCS", 60000))
 OUTPUT_FILE = os.getenv("DOC_PROMPT_FILE", "30K_document_prompts.jsonl")
 DNA_INPUT_FILE = os.getenv("DNA_INPUT_FILE", "di_bv_master_dna.json")
 ENTITY_STATE_FILE = os.getenv("DOC_ENTITY_FILE", "sim_entities_state.json")
