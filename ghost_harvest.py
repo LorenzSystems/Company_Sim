@@ -1,9 +1,11 @@
 import json, os
+from dotenv import load_dotenv
 
+load_dotenv()
 # --- CONFIGURATION ---
-GHOST_FILE = "./REFINERY_GHOSTS.jsonl"
-MASTER_INPUT = "./60K_document_prompts.jsonl"
-RECOVERY_FILE = "./60K_RECOVERY_PROMPTS.jsonl"
+GHOST_FILE = os.getenv("GHOST_MASTER_FILE", "REFINERY_GHOSTS.jsonl")
+MASTER_INPUT = os.getenv("DOC_PROMPT_FILE", "60K_document_prompts.jsonl")
+RECOVERY_FILE = os.getenv("GHOST_OUTPUT_FILE", "GHOST_RECOVERY_DOCS.jsonl")
 
 def harvest():
     if not os.path.exists(GHOST_FILE):
@@ -33,7 +35,7 @@ def harvest():
             
             # Progress update for large scan
             if i % 10000 == 0:
-                print(f"🔍 Scanned {i}/60,000 lines...")
+                print(f"🔍 Scanned {i}/{os.getenv('TOTAL_DOCS', '60000')} lines...")
 
     print(f"\n🏁 DONE. Recovered {recovered_count} prompts into {RECOVERY_FILE}.")
     print(f"🚀 To finish the marathon, point your main script to this recovery file!")

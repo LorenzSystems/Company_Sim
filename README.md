@@ -41,7 +41,7 @@ The process is divided into five distinct phases:
 4.  **Phase 4: `document_file_clean.py`**
     - strips the prompt data, tidies up the document for submission to the RAG system, and creates silo files for certain classes of document.
 
-5.  **Phase 5: `ghost_queue.py`**
+5.  **Phase 5: `ghost_harvest.py`**
     - Use the index reference in the "GHOSTS" file to create a small queue of the failed document prompts to be re-submitted to the generator, witth the new file, then process that file at Phase 4 **(Don't forget to change the file names in .env before running the script)**
 
 

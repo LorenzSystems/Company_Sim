@@ -19,8 +19,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- 1. CONFIGURATION --- 
-INPUT_FILE = os.getenv("DOC_PROMPT_FILE", "./30K_document_prompts.jsonl")
-OUTPUT_FILE = os.getenv("DOC_OUTPUT_FILE", "./30K_REFINED_MASTER.jsonl")
+INPUT_FILE = os.getenv("DOC_PROMPT_FILE", "./60K_document_prompts.jsonl")
+OUTPUT_FILE = os.getenv("DOC_OUTPUT_FILE", "./60K_REFINED_MASTER.jsonl")
 GHOST_FILE = os.getenv("GHOST_MASTER_FILE", "./REFINERY_GHOSTS.jsonl") 
 
 PROJECT_ID = os.getenv("PROJECT_ID", "Google Cloud Project ID")
@@ -82,7 +82,7 @@ async def main():
         print(f"♻️ Resuming from line {skip_to}...")
     
     semaphore = asyncio.Semaphore(15) 
-    display_target = os.getenv("TOTAL_DOCS", "30000")
+    display_target = os.getenv("TOTAL_DOCS", "60000")
     print(f"🚀 Launching the 'Full Monty' {display_target} Marathon at {LOCATION}...")
     
     start_time = time.time()

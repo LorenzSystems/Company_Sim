@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # --- 🧬 Sovereign Paths (The Simulator Registry) ---
-MASTER_FILE = os.getenv("DOC_OUTPUT_FILE", "30K_REFINED_MASTER.jsonl")      # Raw generation output
+MASTER_FILE = os.getenv("DOC_OUTPUT_FILE", "60K_REFINED_MASTER.jsonl")      # Raw generation output
 INGEST_QUEUE_FILE = os.getenv("INGEST_QUEUE_FILE", "full_queue.jsonl")    # Purified RAG Inflow
 RAG_CACHE_DIR = os.getenv("RAG_CACHE_DIR", "./cache")                     # Local RAG cache
 SILO_DIR = os.getenv("SILO_DIR", "./silos")                               # Forensic District Silos
@@ -102,7 +102,7 @@ def process_master_to_silos():
             
             processed_count += 1
             if processed_count % 5000 == 0:
-                print(f"📊 Processed {processed_count}/{os.getenv('TOTAL_DOCS', '30000')} records...")
+                print(f"📊 Processed {processed_count}/{os.getenv('TOTAL_DOCS', '60000')} records...")
 
     # Close all specialized Silo files
     for silo_handle in SILOS.values(): 
