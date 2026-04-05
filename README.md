@@ -38,13 +38,13 @@ The process is divided into five distinct phases:
 3.  **Phase 3: `generate_full_documents.py`**
     - An asynchronous generator that uses a fast, cost-effective model (e.g., `gemini-2.5-flash-lite`) to generate the full body text for each prompt.
     - Also creates a file of "entities" which were used to create the documents. This is useful for creating entity tables in sql, and as a reminder sheet when testing the dataset.
-    - as with the generate_master_dna.py, you may need to tailor the code to match the way you connect to your cloud provider. I would be very happy if you would consider submitting a pull request with your changes, in the form of a new file, with different name, and a clear explanation of the changes made.
+    - As with the `generate_master_dna.py`, you may need to tailor the code to match the way you connect to your cloud provider. I would be very happy if you would consider submitting a pull request with your changes, in the form of a new file, with different name, and a clear explanation of the changes made.
 
 4.  **Phase 4: `document_file_clean.py`**
     - strips the prompt data, tidies up the document for submission to the RAG system, and creates silo files for certain classes of document.
 
 5.  **Phase 5: `ghost_harvest.py`**
-    - Use the index reference in the "GHOSTS" file to create a small queue of the failed document prompts to be re-submitted to the generator, witth the new file, then process that file at Phase 4 **(Don't forget to change the file names in .env before running the script)**
+    - Use the index reference in the "GHOSTS" file to create a small queue of the failed document prompts to be re-submitted to the generator. Using the new file, then process that file beginning at Phase 3 **(Don't forget to change the file names in .env before running the script)**
 
 
 ## License & Attribution
