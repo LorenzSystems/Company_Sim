@@ -56,6 +56,6 @@ These assets are released under the **EUPL 1.2**. This license applies strictly 
 I have been cutting code since 1979 and I value integrity over "vibes." If you utilize this logic or these prompts to evaluate, benchmark, or validate a commercial/saleable product, a **formal mention of this project would be appreciated**. 
 
 ## Finally
-I am seeking a sponsor/partner/investor to either help me bring the Lorenz Knowledge Management System to a wider audience. I am open to any form of discussion. If you are interested, please contact me bt telephone or whatsapp on +31 6 2158 4454 or by email at kevin@sound-and-spirit.nl 
+I am seeking a sponsor/partner/investor to help me bring the Lorenz Knowledge Management System to a wider audience. I am open to any form of discussion. If you are interested, please contact me bt telephone or whatsapp on +31 6 2158 4454 or by email at kevin@sound-and-spirit.nl 
 
 
