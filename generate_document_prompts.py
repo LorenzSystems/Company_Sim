@@ -193,6 +193,159 @@ logs = core.get('quarterly_logs', [])
 num_quarters = len(logs)
 dna_suppliers = core['suppliers'] # <--- This is the birth of the list
 
+# --- FINANCIAL CONTEXT ENGINE ---
+# Extract product pricing from DNA for injection into financial document prompts.
+_product_lines = core.get('raison_detre', {}).get('product_lines', {})
+_legacy_products = {p['name']: p for p in _product_lines.get('legacy_products', [])}
+_current_products = {p['name']: p for p in _product_lines.get('current_products', [])}
+
+PRODUCT_PRICES = {
+    "Proxima KMS":  _legacy_products.get('Proxima KMS',  {}).get('sale_price_eur', 120000),
+    "Trinity KMS":  _current_products.get('Trinity KMS',  {}).get('sale_price_eur', 30000),
+    "HyperStore":   _current_products.get('HyperStore',   {}).get('sale_price_eur', 20000),
+    "Honeypot":     _current_products.get('Honeypot',     {}).get('sale_price_eur', 10000),
+}
+PRODUCT_BOM = {
+    "Proxima KMS":  _legacy_products.get('Proxima KMS',  {}).get('bill_of_materials_eur', 25000),
+    "Trinity KMS":  _current_products.get('Trinity KMS',  {}).get('bill_of_materials_eur', 10000),
+    "HyperStore":   _current_products.get('HyperStore',   {}).get('bill_of_materials_eur', 5000),
+    "Honeypot":     _current_products.get('Honeypot',     {}).get('bill_of_materials_eur', 2000),
+}
+SERVICE_CONTRACT_ANNUAL = 5000   # Legacy maintenance contract annual rate (per unit)
+AURA_CONTRACT_MONTHLY = 15000    # Aura-Global marketing contract monthly rate
+
+# Supplier component catalogue for inbound invoice / PO context
+SUPPLIER_CATALOGUE = {
+    s['name']: s.get('components', []) for s in dna_suppliers
+}
+
+# Financial document types that require pricing/financial constraints injection
+FINANCIAL_DOC_TYPES = {
+    "Invoice",
+    "Sales Order",
+    "Delivery Note",
+    "Supplier Invoice (Inbound)",
+    "Purchase Order",
+    "Logistics Component Receipt",
+    "Sales Commission Payment",
+    "Maintenance Contract Invoice",
+    "Contract Partner Invoice (Inbound)",
+}
+
+def build_financial_constraints(bau_type, q_label, q_turnover, year, supplier_name=None):
+    """
+    Builds a FINANCIAL CONSTRAINTS block for injection into financial document prompts.
+    Provides the LLM with quarter-specific pricing anchors so generated documents
+    have internally consistent, realistic financial figures.
+    """
+    is_proxima_era = year < 2025
+    is_transition = year == 2025
+
+    if bau_type in ("Invoice", "Sales Order", "Delivery Note"):
+        if is_proxima_era:
+            product_context = (
+                f"Product Era: Proxima KMS (sole product). "
+                f"Unit sale price: €{PRODUCT_PRICES['Proxima KMS']:,}. "
+                f"Legacy Lexicore maintenance contracts also generate recurring revenue at ~€{SERVICE_CONTRACT_ANNUAL:,}/year per contract."
+            )
+        elif is_transition:
+            product_context = (
+                f"Product Era: TRANSITION — Proxima KMS being phased out, Trinity System being introduced. "
+                f"Proxima KMS: €{PRODUCT_PRICES['Proxima KMS']:,} (last units). "
+                f"Trinity KMS: €{PRODUCT_PRICES['Trinity KMS']:,}. "
+                f"HyperStore add-on: €{PRODUCT_PRICES['HyperStore']:,}. "
+                f"Honeypot security add-on: €{PRODUCT_PRICES['Honeypot']:,}. "
+                f"Service contracts: ~€{SERVICE_CONTRACT_ANNUAL:,}/year per unit."
+            )
+        else:
+            product_context = (
+                f"Product Era: Trinity System (primary product line). "
+                f"Trinity KMS: €{PRODUCT_PRICES['Trinity KMS']:,}. "
+                f"HyperStore add-on: €{PRODUCT_PRICES['HyperStore']:,}. "
+                f"Honeypot security add-on: €{PRODUCT_PRICES['Honeypot']:,}. "
+                f"Full Trinity System bundle (KMS+HyperStore+Honeypot): €{PRODUCT_PRICES['Trinity KMS'] + PRODUCT_PRICES['HyperStore'] + PRODUCT_PRICES['Honeypot']:,}. "
+                f"Service contracts: ~€{SERVICE_CONTRACT_ANNUAL:,}/year per unit."
+            )
+        return (
+            f"FINANCIAL CONSTRAINTS: Quarter target turnover ~€{q_turnover:,}. "
+            f"{product_context} "
+            f"Documents must use these exact prices. Do not invent product names or prices."
+        )
+
+    elif bau_type in ("Purchase Order", "Supplier Invoice (Inbound)", "Logistics Component Receipt"):
+        components = SUPPLIER_CATALOGUE.get(supplier_name, ["hardware components"])
+        components_str = ", ".join(components) if components else "hardware components"
+        if is_proxima_era:
+            bom_ref = f"Proxima KMS BOM: ~€{PRODUCT_BOM['Proxima KMS']:,}/unit total across all suppliers."
+        else:
+            bom_ref = (
+                f"Trinity System BOM per unit: Trinity KMS ~€{PRODUCT_BOM['Trinity KMS']:,}, "
+                f"HyperStore ~€{PRODUCT_BOM['HyperStore']:,}, Honeypot ~€{PRODUCT_BOM['Honeypot']:,}."
+            )
+        return (
+            f"FINANCIAL CONSTRAINTS: Supplier '{supplier_name}' supplies: {components_str}. "
+            f"{bom_ref} "
+            f"Invoice/PO amounts must be consistent with component quantities ordered for target quarter turnover ~€{q_turnover:,}. "
+            f"Do not invent supplier names or unrelated products."
+        )
+
+    elif bau_type == "Maintenance Contract Invoice":
+        maint_revenue_pct = 22
+        q_maint_revenue = int(q_turnover * maint_revenue_pct / 100)
+        # Annual contract at €5k/year = €1,250/quarter per unit
+        q_contract_rate = SERVICE_CONTRACT_ANNUAL // 4
+        implied_contracts = max(1, q_maint_revenue // q_contract_rate)
+        return (
+            f"FINANCIAL CONSTRAINTS: Legacy Maintenance Contracts (Lexicore & Proxima KMS units) represent ~{maint_revenue_pct}% of total revenue. "
+            f"Quarter target turnover ~\u20ac{q_turnover:,} \u2192 maintenance revenue this quarter ~\u20ac{q_maint_revenue:,}. "
+            f"Annual contract rate per unit: \u20ac{SERVICE_CONTRACT_ANNUAL:,}/year (\u20ac{q_contract_rate:,}/quarter). "
+            f"Implied active maintenance contracts this quarter: ~{implied_contracts}. "
+            f"This invoice covers one customer's quarterly maintenance billing (\u20ac{q_contract_rate:,}) for their installed Lexicore or Proxima KMS unit. "
+            f"Do not invent product names or prices."
+        )
+
+    elif bau_type == "Sales Commission Payment":
+        commission_rate = 0.05  # 5% of deal value
+        if is_proxima_era:
+            typical_commission = int(PRODUCT_PRICES['Proxima KMS'] * commission_rate)
+            product_ref = f"Proxima KMS deal value €{PRODUCT_PRICES['Proxima KMS']:,}"
+        else:
+            typical_commission = int(PRODUCT_PRICES['Trinity KMS'] * commission_rate)
+            product_ref = f"Trinity KMS deal value €{PRODUCT_PRICES['Trinity KMS']:,}"
+        return (
+            f"FINANCIAL CONSTRAINTS: Sales commission at ~{int(commission_rate*100)}% of deal value. "
+            f"Typical payment: ~€{typical_commission:,} per closed deal ({product_ref}). "
+            f"Quarter target turnover ~€{q_turnover:,}."
+        )
+
+    elif bau_type == "Contract Partner Invoice (Inbound)":
+        # Aura-Global: €15,000/month = €45,000/quarter, active 2022-Q1 to 2026-Q1 (terminated after)
+        # Logi-Flow B.V.: Variable based on shipment volume (~2-3% of quarterly turnover)
+        aura_quarterly = AURA_CONTRACT_MONTHLY * 3  # €45,000
+        q_time_score = get_time_score(q_label)
+        aura_active = 20221 <= q_time_score <= 20261  # 2022 Q1 through 2026 Q1
+        logiflow_rate = 0.025  # ~2.5% of turnover for logistics
+        logiflow_estimate = int(q_turnover * logiflow_rate)
+        if aura_active:
+            return (
+                f"FINANCIAL CONSTRAINTS: Contract partner inbound invoice. "
+                f"Aura-Global marketing contract: €{AURA_CONTRACT_MONTHLY:,}/month = €{aura_quarterly:,}/quarter "
+                f"(active through 2026-Q1, then terminated). "
+                f"Logi-Flow B.V. logistics: variable based on shipment volume, typically €{logiflow_estimate:,}-€{int(logiflow_estimate*1.3):,} this quarter. "
+                f"Use Aura-Global amount for marketing contract invoices, Logi-Flow range for logistics invoices. "
+                f"Do not invent other contract partner names or amounts."
+            )
+        else:
+            return (
+                f"FINANCIAL CONSTRAINTS: Contract partner inbound invoice. "
+                f"Aura-Global marketing contract TERMINATED (no invoices after 2026-Q1). "
+                f"Logi-Flow B.V. logistics: variable based on shipment volume, typically €{logiflow_estimate:,}-€{int(logiflow_estimate*1.3):,} this quarter. "
+                f"Only Logi-Flow invoices should appear now. "
+                f"Do not invent other contract partner names or amounts."
+            )
+
+    return ""
+
 SUPPLIERS = []
 for i, s_info in enumerate(dna_suppliers):
     s_id = f"SUP_{i+1:03d}" # Deterministic ID generation
@@ -226,6 +379,33 @@ for i, c_info in enumerate(dna_contracts):
         "start_date": c_info.get('start_date', '2022-01-01'),
         "end_date": c_info.get('end_date')
     })
+
+# --- LEGACY INSTALLED BASE (Pre-2022 Maintenance Contracts) ---
+# The DNA states legacy maintenance contracts provide 22% of revenue.
+# We need to materialize the implied installed base of Lexicore/Proxima units.
+# Calculation: (Q1 2022 turnover × 22%) ÷ €1,250/quarter = implied contracts
+_first_q_turnover = logs[0].get('financial_summary', {}).get('turnover_approx_eur', 750000) if logs else 750000
+_q1_maint_revenue = _first_q_turnover * 0.22
+SERVICE_CONTRACT_QUARTERLY = SERVICE_CONTRACT_ANNUAL // 4  # €1,250
+_implied_legacy_contracts = int(_q1_maint_revenue / SERVICE_CONTRACT_QUARTERLY)
+
+# Generate LEGACY_CUSTOMERS - these are pre-existing customers with maintenance contracts
+LEGACY_CUSTOMERS = []
+for i in range(_implied_legacy_contracts):
+    lc_id = f"LC_{i+1:04d}"
+    name = generate_name()
+    LEGACY_CUSTOMERS.append({
+        "id": lc_id,
+        "name": name,
+        "industry": random.choice(SME_INDUSTRIES),
+        "segment": random.choice(["Enterprise", "Mid-Market"]),
+        "acquired_quarter": f"{random.randint(2015, 2021)}-Q{random.randint(1, 4)}",  # Pre-2022
+        "profile": "RELIABLE",  # Legacy customers are stable
+        "product": random.choice(["Lexicore KMS", "Proxima KMS"]),
+        "country_code": suffix_to_country.get(name.split()[-1], "EU")
+    })
+
+print(f"✅ Generated {_implied_legacy_contracts} Legacy Customers (pre-2022 installed base for maintenance revenue)")
  
 # --- 5. MATERIALIZE ENTITIES FOR SQL HARVESTING ---
 simulation_state = {
@@ -233,7 +413,8 @@ simulation_state = {
     "customers": CUSTOMERS,
     "prospects": PROSPECTS,
     "suppliers": SUPPLIERS,
-    "contracts": CONTRACTS 
+    "contracts": CONTRACTS,
+    "legacy_customers": LEGACY_CUSTOMERS
 }
 
 with open(ENTITY_STATE_FILE, "w") as f:
@@ -247,6 +428,7 @@ BAU_MAP = [
     {"type": "Sales Order", "producing": "Operations", "min_sec": 30, "interest": ["Finance", "Operations", "Sales"], "target": "CUSTOMER", "is_long": False},
     {"type": "Delivery Note", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "Sales"], "target": "CUSTOMER", "is_long": False},
     {"type": "Technical Maintenance Log", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "R&D"], "target": "CUSTOMER", "is_long": False},
+    {"type": "Maintenance Contract Invoice", "producing": "Finance", "min_sec": 30, "interest": ["Finance", "Operations"], "target": "CUSTOMER", "is_long": False},
     {"type": "Contract / T&C Draft", "producing": "Legal", "min_sec": 60, "interest": ["Legal", "Finance", "Sales"], "target": "CUSTOMER", "is_long": True},
     {"type": "Supplier Invoice (Inbound)", "producing": "Finance", "min_sec": 30, "interest": ["Finance", "Operations"], "target": "SUPPLIER", "is_long": False},
     {"type": "Purchase Order", "producing": "Finance", "min_sec": 30, "interest": ["Finance", "Operations"], "target": "SUPPLIER", "is_long": False},
@@ -256,6 +438,7 @@ BAU_MAP = [
     {"type": "Board Strategy / Performance Review", "producing": "Board", "min_sec": 100, "interest": ["Board"], "target": "INTERNAL", "is_long": True},
     {"type": "Marketing Performance Review", "producing": "Sales", "min_sec": 30, "interest": ["Sales", "Finance"], "target": "CONTRACT", "is_long": False},
     {"type": "Logistics Audit / SLA Check", "producing": "Operations", "min_sec": 30, "interest": ["Operations", "Finance"], "target": "CONTRACT", "is_long": False},
+    {"type": "Contract Partner Invoice (Inbound)", "producing": "Finance", "min_sec": 30, "interest": ["Finance", "Operations"], "target": "CONTRACT", "is_long": False},
     {"type": "Contract Termination Notice / Legal Review", "producing": "Legal", "min_sec": 60, "interest": ["Legal", "Board", "Finance"], "target": "CONTRACT", "is_long": True}
 ]
 
@@ -281,8 +464,11 @@ ENTITY_STATE = {} # Tracks {id: {"last_type": "...", "quarter": "..."}}
 FLOWS = {
     "CUSTOMER": ["Sales Order", "Delivery Note", "Invoice", "Technical Maintenance Log"],
     "SUPPLIER": ["Purchase Order", "Logistics Component Receipt", "Supplier Invoice (Inbound)"],
-    "CONTRACT": ["Marketing Performance Review", "Logistics Audit / SLA Check"]
+    "CONTRACT": ["Marketing Performance Review", "Logistics Audit / SLA Check", "Contract Partner Invoice (Inbound)"]
 }
+# NOTE: "Maintenance Contract Invoice" removed from CUSTOMER flow because:
+# 1. New units have 1-year warranty before maintenance starts (would be 2023-2027, mostly outside sim)
+# 2. Legacy maintenance (pre-2022 units) handled by post-quarter filler at 100% coverage
 
 # Unit Prices for Projections
 PRICES = {
@@ -292,27 +478,24 @@ PRICES = {
 
 print(f"🏗️  Generating {TOTAL_DOCS} work orders...")
 
-# --- HELPER FOR TEMPORAL COMPARISON ---
-def get_time_score(label):
-    # Standardize: convert ISO dates "2023-07-01" to "2023_Q3" first
-    clean_label = normalize_to_q(label).replace('-', ' ').replace('_', ' ')
-    parts = clean_label.split() 
-    
-    # Extract the year and quarter
-    y_part = [p for p in parts if len(p) == 4 and p.isdigit()][0]
-    q_part = [p for p in parts if 'Q' in p.upper()][0]
-    
-    q_num = q_part.upper().replace('Q', '')
-    return int(y_part) * 10 + int(q_num)
-
 # --- 5. SEQUENTIAL ENGINE: CORE LOGIC ---
 
 def get_target_units(q_log):
     # The log is now passed directly, no need for core['timeline']
-    turnover = q_log.get('financial_summary', {}).get('turnover_approx_eur', 0)
+    fin = q_log.get('financial_summary', {})
+    turnover = fin.get('turnover_approx_eur') or fin.get('turnover_eur', 0)
     year = int(q_log['quarter'].split('-')[0]) # Note the hyphen swap
     price = PRICES["PROXIMA"] if year < 2025 else PRICES["TRINITY"]
-    return max(1, turnover // price)
+    # Strip maintenance revenue (22%) — service contracts require no hardware procurement.
+    # Only hardware revenue drives actual unit builds and therefore Purchase Orders.
+    MAINTENANCE_PCT = 0.22
+    hw_turnover = int(turnover * (1 - MAINTENANCE_PCT))
+    # CHAIN_MULTIPLIER: scales hardware unit count up to a document-volume target.
+    # 1 real unit sale seeds a 5-step customer chain. Without scaling, only ~6-18
+    # chains are seeded per quarter, producing <5% financial docs. A multiplier of
+    # 3 seeds ~18-54 chains/quarter, giving a realistic financial doc density.
+    CHAIN_MULTIPLIER = 3
+    return max(1, (hw_turnover // price) * CHAIN_MULTIPLIER)
 
 # Pre-calculate targets for all quarters
 TARGETS = {q_log['quarter']: get_target_units(q_log) for q_log in logs}
@@ -320,6 +503,9 @@ TARGETS = {q_log['quarter']: get_target_units(q_log) for q_log in logs}
 with open(OUTPUT_FILE, "w") as f:
     num_quarters = len(logs)
     docs_per_quarter = TOTAL_DOCS // num_quarters
+    
+    # Track maintenance invoices generated per quarter for 100% coverage target
+    q_maint_count = {}
     
     for q_idx, q_log in enumerate(logs):
         q_label = q_log['quarter']
@@ -343,11 +529,37 @@ with open(OUTPUT_FILE, "w") as f:
         sales_docs = []
         this_q_units = TARGETS[q_label]
         for _ in range(this_q_units):
-            if active_customers:
-                c = random.choice(active_customers)
-                sales_docs.append({"id": c['id'], "name": c['name'], "type": "Sales Order", "role": "CUSTOMER"})
+            if not active_customers:
+                break
+            c = random.choice(active_customers)
+            sales_docs.append({"id": c['id'], "name": c['name'], "type": "Sales Order", "role": "CUSTOMER"})
 
-        # 3. ADVANCE FLOWS: Advance existing chains
+        # 3. CONTRACT INVOICES: Generate inbound invoices from contract partners
+        # Aura-Global: €15k/month = €45k/quarter (active through 2026-Q1, then terminated)
+        # Logi-Flow B.V.: Variable logistics costs (~2.5% of quarterly turnover)
+        contract_docs = []
+        aura_active = current_q_score <= 20261  # Active through 2026 Q1
+        for contract in CONTRACTS:
+            if contract['name'] == "Aura-Global" and aura_active:
+                contract_docs.append({"id": contract['id'], "name": contract['name'], "type": "Contract Partner Invoice (Inbound)", "role": "CONTRACT"})
+            elif contract['name'] == "Logi-Flow B.V.":
+                contract_docs.append({"id": contract['id'], "name": contract['name'], "type": "Contract Partner Invoice (Inbound)", "role": "CONTRACT"})
+
+        # 4. LEGACY MAINTENANCE: Generate invoices for pre-2022 installed base
+        # Calculate required maintenance invoices for this quarter based on 22% revenue target
+        legacy_maint_docs = []
+        _fin = q_log.get('financial_summary', {})
+        _q_turnover = _fin.get('turnover_approx_eur') or _fin.get('turnover_eur', 0)
+        _q_maint_revenue = _q_turnover * 0.22
+        _q_maint_contracts_needed = max(1, int(_q_maint_revenue / SERVICE_CONTRACT_QUARTERLY))
+        # Sample from legacy customers (limit to available, with some churn simulation)
+        _available_legacy = [lc for lc in LEGACY_CUSTOMERS if random.random() > 0.05]  # 5% annual churn
+        if _available_legacy:
+            for _ in range(min(_q_maint_contracts_needed, len(_available_legacy))):
+                lc = random.choice(_available_legacy)
+                legacy_maint_docs.append({"id": lc['id'], "name": lc['name'], "type": "Maintenance Contract Invoice", "role": "CUSTOMER"})
+
+        # 5. ADVANCE FLOWS: Advance existing chains
         advancing_docs = []
         for entity_id, state in list(ENTITY_STATE.items()):
             role = "SUPPLIER" if entity_id.startswith("SUP_") else "CUSTOMER"
@@ -356,14 +568,21 @@ with open(OUTPUT_FILE, "w") as f:
                 current_idx = flow.index(state['last_type'])
                 if current_idx + 1 < len(flow):
                     next_type = flow[current_idx + 1]
-                    name = [e['name'] for e in (CUSTOMERS + SUPPLIERS) if e['id'] == entity_id][0]
+                    name = next((e['name'] for e in (CUSTOMERS + SUPPLIERS + LEGACY_CUSTOMERS) if e['id'] == entity_id), None)
+                    if name is None:
+                        print(f"⚠️ Entity {entity_id} not found in entity lists, skipping advancement")
+                        continue
                     advancing_docs.append({"id": entity_id, "name": name, "type": next_type, "role": role})
             except ValueError:
                 continue
 
-        # Combine priority docs
-        priority_pool = procurement_docs + sales_docs + advancing_docs
+        # Combine priority docs — cap at 35% of quarter slots so narrative/project
+        # docs always have room. Financial density targets ~25% of total corpus.
+        # NOTE: Maintenance invoices are handled by post-quarter filler for 100% coverage
+        priority_pool = procurement_docs + sales_docs + contract_docs + advancing_docs
         random.shuffle(priority_pool)
+        max_priority = int(docs_per_quarter * 0.35)
+        priority_pool = priority_pool[:max_priority]
         
         # --- REFINED CORE GENERATOR LOOP ---
         for i in range(docs_per_quarter):
@@ -377,11 +596,19 @@ with open(OUTPUT_FILE, "w") as f:
                 p_item = priority_pool[i]
                 client_id = p_item['id']
                 # Cross-reference to get the full object (needed for profile check)
-                client = next((e for e in (CUSTOMERS + SUPPLIERS) if e['id'] == client_id), None)
+                client = next((e for e in (CUSTOMERS + SUPPLIERS + CONTRACTS + LEGACY_CUSTOMERS) if e['id'] == client_id), None)
                 bau_type = p_item['type']
                 role_type = p_item['role']
             else:
-                client = random.choice(active_suppliers) if random.random() < 0.15 else random.choice(active_customers)
+                # Guard against empty entity pools
+                if not active_customers and not active_suppliers:
+                    continue
+                elif not active_customers:
+                    client = random.choice(active_suppliers)
+                elif not active_suppliers:
+                    client = random.choice(active_customers)
+                else:
+                    client = random.choice(active_suppliers) if random.random() < 0.15 else random.choice(active_customers)
                 client_id = client['id']
                 role_type = "SUPPLIER" if client_id.startswith("SUP_") else "CUSTOMER"
                 bau_type = None
@@ -401,6 +628,10 @@ with open(OUTPUT_FILE, "w") as f:
                 interest_group = bau['interest']
                 min_sec = bau['min_sec']
                 is_long_form = bau['is_long']
+                
+                # Track maintenance invoice count if it appears in priority pool
+                if bau_type == "Maintenance Contract Invoice":
+                    q_maint_count[q_label] = q_maint_count.get(q_label, 0) + 1
                 
                 # Narrative flavor: Persistent debt impacts routine work
                 if debt_bucket >= 60 and bau_type == "Technical Maintenance Log":
@@ -447,13 +678,13 @@ with open(OUTPUT_FILE, "w") as f:
                         min_sec = 30
                     is_long_form = True
                 else:
-                    # Fallback to BAU
-                    eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"]]
+                    # Fallback to BAU (exclude Maintenance Contract Invoice - handled by filler)
+                    eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] != "Maintenance Contract Invoice"]
                     bau = random.choice(eligible_bau)
                     bau_type, is_long_form, focus, producing_dept, interest_group, min_sec = bau['type'], bau['is_long'], f"BAU: {bau['type']}", bau['producing'], bau['interest'], bau['min_sec']
 
-            else: # STANDARD BAU
-                eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"]]
+            else: # STANDARD BAU (exclude Maintenance Contract Invoice - handled by filler)
+                eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] != "Maintenance Contract Invoice"]
                 bau = random.choice(eligible_bau)
                 bau_type, is_long_form, focus, producing_dept, interest_group, min_sec = bau['type'], bau['is_long'], f"BAU: {bau['type']}", bau['producing'], bau['interest'], bau['min_sec']
 
@@ -494,11 +725,14 @@ with open(OUTPUT_FILE, "w") as f:
                 "country_hint": suffix_to_country.get(client.get('suffix') or client['name'].split()[-1].replace('(', '').replace(')', ''), "?")
             }
             
-             # 1. Lore-Critical Guardrail: Hard-Exclude ALL standard BAU from the Lore injection.
-            # Only Projects or explicit High-Security/Debtor escalations see the Events.
-            is_lore_critical = (not focus.startswith("BAU:") and 
-                                (producing_dept in ["Board", "Legal", "R&D", "RANDD"] 
-                                 or metadata["security_level"] >= 100 
+            # 1. Lore-Critical Guardrail: Hard-Exclude ALL standard BAU AND financial
+            # sequential-flow docs from the Lore injection. Financial docs get their own
+            # FINANCIAL CONSTRAINTS block instead.
+            _is_financial_doc = (bau_type in FINANCIAL_DOC_TYPES and focus.startswith("SEQUENTIAL FLOW:"))
+            is_lore_critical = (not focus.startswith("BAU:") and
+                                not _is_financial_doc and
+                                (producing_dept in ["Board", "Legal", "R&D", "RANDD"]
+                                 or metadata["security_level"] >= 100
                                  or "DEBTOR ESCALATION" in focus))
 
             # --- THE RE-MASTERED PROJECT-ENCODED FIREWALL ---
@@ -527,6 +761,12 @@ with open(OUTPUT_FILE, "w") as f:
                 # Tighten stress to the project-specific mission
                 current_friction = PROJECT_STRESS_MAP.get(p_name, "Steady Strategic Alignment")
                 context_str = f"Specific Focus: {local_context} | Events: {', '.join(formatted_events)} | Friction: {current_friction}"
+            elif _is_financial_doc:
+                # Financial docs get quarter-specific pricing constraints, not narrative lore
+                _supplier_name = client['name'] if role_type == "SUPPLIER" else None
+                _fin = q_log.get('financial_summary', {})
+                _q_turnover = _fin.get('turnover_approx_eur') or _fin.get('turnover_eur', 0)
+                context_str = build_financial_constraints(bau_type, q_label, _q_turnover, year, _supplier_name)
             else:
                 context_str = f"Operational Context: {local_context or 'Standard BAU Operational Cycle'}"
             
@@ -545,5 +785,51 @@ with open(OUTPUT_FILE, "w") as f:
 
             if (q_idx * docs_per_quarter + i + 1) % 5000 == 0:
                 print(f"📊 Progress: {q_idx * docs_per_quarter + i + 1}/{TOTAL_DOCS} | Quarter: {q_label} | Sample: {focus[:60]}...")
+        
+        # --- POST-QUARTER MAINTENANCE FILLER ---
+        # Generate exactly the expected number of maintenance invoices for 100% coverage
+        _fin = q_log.get('financial_summary', {})
+        _q_turnover = _fin.get('turnover_approx_eur') or _fin.get('turnover_eur', 0)
+        _exp_maint_contracts = int(_q_turnover * 0.22 / SERVICE_CONTRACT_QUARTERLY)
+        
+        if _exp_maint_contracts > 0 and LEGACY_CUSTOMERS:
+            # Generate exactly the expected number of maintenance invoices
+            for _ in range(_exp_maint_contracts):
+                lc = random.choice(LEGACY_CUSTOMERS)
+                
+                # Build maintenance invoice prompt
+                _eligible_finance = [s for s in staff if s['department'] == 'Finance' and int(s.get('security_level', 0)) >= 30]
+                if not _eligible_finance:
+                    print(f"   ⚠️ No eligible Finance staff for maintenance invoice in {q_label}, skipping...")
+                    continue
+                _author = random.choice(_eligible_finance)
+                _metadata = {
+                    "id": lc['id'],
+                    "customer_name": lc['name'],
+                    "user_id": _author['staff_id'],
+                    "user_department": "Finance",
+                    "interest_group": ["Finance", "Operations"],
+                    "security_level": 30,
+                    "quarter": q_label,
+                    "debt_bucket": 0,
+                    "age": "current" if year >= 2024 else "archive",
+                    "country_hint": lc.get('country_code', "?")
+                }
+                
+                _context = build_financial_constraints("Maintenance Contract Invoice", q_label, _q_turnover, year)
+                _focus = f"SEQUENTIAL FLOW: Maintenance Contract Invoice for {lc['name']} ({lc['id']})"
+                
+                _prompt = (
+                    f"Generate an internal document for Data Intelligence B.V. as a JSON object.\n"
+                    f"REQUIRED SCHEMA: {{\"file\": \"Full body text\", \"metadata\": {json.dumps(_metadata)}}}\n"
+                    f"CONTEXT: {q_label} ({_context}) | AUTHOR: {_author['name']} ({_author['title']})\n"
+                    f"FOCUS: {_focus}\n"
+                    f"LENGTH: SHORT-FORM: up to 800 tokens.\n"
+                    f"TONE: {_author.get('writing_style')}"
+                )
+                
+                f.write(json.dumps({"request": {"contents": [{"role": "user", "parts": [{"text": _prompt}] }], "generationConfig": {"response_mime_type": "application/json", "max_output_tokens": 8192}}}) + "\n")
+                
+            print(f"   ↳ Added {_exp_maint_contracts} maintenance invoices for {q_label}")
 
-print(f"✅ ORCHESTRATION COMPLETE. 60,000 prompts generated and optimized for the sequential narrative flow.")
+print(f"✅ ORCHESTRATION COMPLETE. {TOTAL_DOCS} work orders + maintenance filler generated.")

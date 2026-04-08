@@ -25,6 +25,10 @@ SILOS = {
     "Technical Maintenance Log": open(os.path.join(SILO_DIR, "MAINTENANCE_LOGS.jsonl"), 'w'),
     "Collection Notice": open(os.path.join(SILO_DIR, "COLLECTION_NOTICES.jsonl"), 'w')
 }
+# Maintenance Contract Invoices share the outbound invoices silo (same file handle, no double-open)
+SILOS["Maintenance Contract Invoice"] = SILOS["Invoice"]
+# Contract Partner Invoices route to inbound invoices silo (same as supplier invoices)
+SILOS["Contract Partner Invoice (Inbound)"] = SILOS["Supplier Invoice (Inbound)"]
 
 def process_master_to_silos():
     # 🧬 Sovereign Extraction (Phase 4)
@@ -35,17 +39,48 @@ def process_master_to_silos():
         for line in f:
             try:
                 data = json.loads(line)
-            except:
+            except json.JSONDecodeError as e:
+                print(f"⚠️ Skipping malformed JSON line: {e}")
                 continue
             
             # --- 1. HARVEST RAW CONTENT (Sovereign Fuzzy Harvester) ---
+            # NOTE: Gemini models may return varying JSON structures. This code is designed
+            # to be resilient to common variations in LLM output formatting.
+            # See: /home/company_sim/Documentation/Gemini_Output_Resilience.md for full details.
+            
             refined_data = data.get("refined_content", {})
-            body_text = refined_data.get("file") or refined_data.get("text") or ""
+            
+            # GEMINI RESILIENCE: The generated document content may be keyed as 'file', 'text',
+            # 'content', 'body', or 'document' depending on the model's interpretation.
+            # We check multiple common variants to maximize compatibility.
+            body_text = (
+                refined_data.get("file") or
+                refined_data.get("text") or
+                refined_data.get("content") or  # Common Gemini alternative
+                refined_data.get("body") or      # Another possible variant
+                refined_data.get("document") or  # Rare but seen in early outputs
+                ""
+            )
+            
+            # GEMINI RESILIENCE: Metadata may be nested under 'metadata' key or returned
+            # as a flat structure at the top level of refined_content. We attempt both.
             raw_meta = refined_data.get("metadata") or {}
+            if not raw_meta and isinstance(refined_data, dict):
+                # If no explicit metadata block, extract likely metadata fields from root
+                possible_meta_keys = ["id", "quarter", "security_level", "security-level", 
+                                      "interest_group", "interest-group", "user_id", "year"]
+                raw_meta = {k: refined_data[k] for k in possible_meta_keys if k in refined_data}
             
             # --- 2. HARVEST NARRATIVE PROMPT DETAILS ---
-            request_parts = data.get("request", {}).get("contents", [{}])[0].get("parts", [{}])
-            request_text = request_parts[0].get("text", "") if request_parts else ""
+            contents = data.get("request", {}).get("contents", [])
+            if not contents:
+                print("⚠️ Skipping document with no request contents")
+                continue
+            request_parts = contents[0].get("parts", [{}])
+            if not request_parts:
+                print("⚠️ Skipping document with no request parts")
+                continue
+            request_text = request_parts[0].get("text", "")
             
             # 🧬 Sequential Flow Lock: High-fidelity district signature
             doc_type = "General"

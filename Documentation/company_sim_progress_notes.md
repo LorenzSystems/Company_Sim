@@ -1,0 +1,276 @@
+# Company Sim Dataset Fix — Progress Notes
+
+**LAST UPDATED: Session 4 Complete — 2026-04-08 ~08:00 UTC+2**
+
+**🔄 CURRENT STATUS: Phase 3 (LLM Generation) RUNNING**
+- Refinery processing 33,828 prompts at ~179 docs/minute
+- ETA: ~3 hours
+- Ghost recovery plan in place via `ghost_harvest.py`
+
+Session context dump for continuity across context resets.
+
+---
+
+## The Problem (Root Cause)
+
+The `30K_REFINED_MASTER.jsonl` dataset in `/home/company_sim` was generated using `generate_document_prompts.py` which had a critical regression vs. the older `nemo/generate_batch_import.py`.
+
+### Old `nemo` version (broken in a different way):
+```python
+f"TONE: {author.get('writing_style', 'Technical')} | STAKES: Trinity System pricing (KMS €30k / HyperStore €20k / Honeypot €10k / Service Contract €5k), Trinity KMS, EU AI Act, US Cloud Act."
+```
+**Problem:** The `STAKES` text was appended inline to the TONE line of every prompt. The LLM treated it as narrative instruction and **literally wrote it into the body of every document** — contaminating the entire dataset with 4 identical product-name tags on every single document. This made the dataset useless for tag-diversity benchmarking.
+
+### New `company_sim` version (the current disaster):
+```python
+f"TONE: {author.get('writing_style')}"
+```
+**Problem:** STAKES was removed entirely. The LLM had **no pricing anchor** for financial documents. Invoices, Sales Orders, Purchase Orders, and Supplier Invoices all have **arbitrary, invented figures** inconsistent with the DNA's defined pricing structure.
+
+---
+
+## What the Correct Pricing Structure Is (from `di_bv_master_dna.json`)
+
+### Products & Prices:
+| Product | Sale Price | BOM Cost |
+|---------|-----------|----------|
+| Proxima KMS (legacy, sold until 2025-Q2) | €120,000 | €25,000 |
+| Trinity KMS | €30,000 | €10,000 |
+| HyperStore | €20,000 | €5,000 |
+| Honeypot | €10,000 | €2,000 |
+| Aura-Global contract (marketing) | €15,000/month | — |
+
+### Annual Turnover Targets:
+| Year | Turnover EUR |
+|------|-------------|
+| 2022 | €3,000,000 |
+| 2023 | €4,000,000 |
+| 2024 | €6,000,000 |
+| 2025 | €5,000,000 (crisis year) |
+| 2026 Q1 | €1,500,000 |
+| 2026 Q2 | €1,500,000 |
+
+### Quarterly sales targets already used by engine:
+- The `TARGETS` dict is pre-calculated from `financial_summary.turnover_approx_eur` per quarter in the DNA's `quarterly_logs`.
+- Year < 2025 → Proxima KMS price (€120k) used as unit price
+- Year >= 2025 → Trinity price (€80k combined) used as unit price
+
+### Supplier Components (partial, from DNA):
+- **Silicon Weavers (Taiwan):** Motherboards (DI-MB-v4), NICs (100GbE) — since 2023 Q3
+- (More suppliers exist in DNA lines 1042+, need full read)
+
+---
+
+## The Fix Required
+
+### Core Insight:
+The pricing context must be injected **only into financial/transactional SEQUENTIAL FLOW documents**, and it must be structured so the LLM uses it as a **constraint**, not as prose to copy into the document body.
+
+### Financial doc types that need pricing context:
+- `Invoice` (outbound, CUSTOMER)
+- `Sales Order` (CUSTOMER)
+- `Delivery Note` (CUSTOMER)
+- `Supplier Invoice (Inbound)` (SUPPLIER)
+- `Purchase Order` (SUPPLIER)
+- `Logistics Component Receipt` (SUPPLIER)
+- `Sales Commission Payment` (INTERNAL)
+
+### The fix approach (agreed direction, details TBD):
+- Detect when `bau_type` is a financial document type (SEQUENTIAL FLOW branch)
+- Inject a `FINANCIAL CONTEXT` block into the prompt that includes:
+  1. **Quarter-specific product mix** — which products are being sold this quarter (Proxima vs. Trinity era)
+  2. **Unit prices** for applicable products
+  3. **Quarter turnover target** and implied unit volume
+  4. **Supplier component prices** (for inbound invoices / POs)
+- This block should be labelled clearly (e.g. `FINANCIAL CONSTRAINTS:`) so the LLM treats it as rules, not narrative
+
+### Additional bugs found in `generate_document_prompts.py` (lines 484–540):
+1. **`is_lore_critical` check (line 499):** `focus.startswith("BAU:")` — SEQUENTIAL FLOW docs do NOT start with "BAU:", so financial docs could incorrectly be flagged as lore-critical and get narrative events injected.
+2. **`context_str` for non-lore docs (line 531):** Falls back to `"Operational Context: Standard BAU Operational Cycle"` — uninformative for financial docs, needs quarter-specific financial context instead.
+3. **`p_name` on line 506** is redundant (already initialized at line 373) — minor, no functional impact.
+
+---
+
+## Files Involved
+- `/home/company_sim/generate_document_prompts.py` — **THE FILE TO FIX**
+- `/home/company_sim/di_bv_master_dna.json` — source of truth for pricing, turnover, suppliers
+- `/home/company_sim/30K_REFINED_MASTER.jsonl` — the contaminated dataset (172MB, ~30K docs)
+- `/home/nemo/generate_batch_import.py` — the old version, for reference only
+
+---
+
+---
+
+## SESSION 2 — COMPLETED WORK
+
+### All fixes implemented in `generate_document_prompts.py`:
+
+1. **FINANCIAL CONTEXT ENGINE** added (lines ~196–305):
+   - `PRODUCT_PRICES` dict from DNA (Proxima €120k, Trinity €30k, HyperStore €20k, Honeypot €10k)
+   - `PRODUCT_BOM` dict from DNA
+   - `SERVICE_CONTRACT_ANNUAL = 5000` (€5k/year per unit, €1,250/quarter)
+   - `AURA_CONTRACT_MONTHLY = 15000`
+   - `SUPPLIER_CATALOGUE` dict from DNA suppliers list
+   - `FINANCIAL_DOC_TYPES` set
+   - `build_financial_constraints(bau_type, q_label, q_turnover, year, supplier_name)` function
+
+2. **`build_financial_constraints()` branches**:
+   - `Invoice / Sales Order / Delivery Note` → era-aware pricing (Proxima / TRANSITION / Trinity)
+   - `Purchase Order / Supplier Invoice (Inbound) / Logistics Component Receipt` → supplier components + BOM
+   - `Maintenance Contract Invoice` → 22% revenue share, €1,250/quarter per contract, implied contract count
+   - `Sales Commission Payment` → 5% of deal value
+
+3. **`is_lore_critical` fixed**: only fires for non-BAU, non-financial-sequential docs
+
+4. **`_is_financial_doc` flag**: only `True` for `SEQUENTIAL FLOW:` docs, NOT `BAU:` docs (which may be discussion/policy)
+
+5. **Turnover field normalisation**: handles both `turnover_approx_eur` (pre-2026) and `turnover_eur` (2026 quarters)
+
+6. **`get_target_units()` fixed**:
+   - Strips 22% maintenance revenue before dividing by unit price (maintenance ≠ hardware procurement)
+   - `CHAIN_MULTIPLIER = 3` for realistic doc volume
+   - Turnover field normalised here too
+
+7. **Priority pool capped** at 35% of `docs_per_quarter` to preserve space for narrative/project docs
+
+8. **`Maintenance Contract Invoice`** added to:
+   - `BAU_MAP` (Finance dept, CUSTOMER target)
+   - `FLOWS["CUSTOMER"]` chain (final step after Technical Maintenance Log)
+   - `FINANCIAL_DOC_TYPES`
+   - `build_financial_constraints()` branch
+
+9. **`document_file_clean.py`**: `Maintenance Contract Invoice` aliased to `INVOICES["Invoice"]` file handle (shared, no double-open)
+
+### Final 30K prompt stats (verified clean):
+```
+Total: 29,988 | SEQ financial: 3,517 (11.7%)
+  Purchase Order                  1,959  (6.5%)
+  Sales Order                       471  (1.6%)
+  Delivery Note                     397  (1.3%)
+  Invoice                           351  (1.2%)
+  Maintenance Contract Invoice      278  (0.9%)
+  Logistics Component Receipt        60  (0.2%)
+  Supplier Invoice (Inbound)          1
+  Sales Commission Payment            0
+BAU w/ constraints: 0 | Bleed: 0
+```
+
+---
+
+## NEXT PENDING TASK
+
+### Contract partner inbound invoices (Aura-Global & Logi-Flow B.V.)
+
+**Problem**: The two external contract partners send **inbound invoices** monthly:
+- **Aura-Global**: €15,000/month marketing contract (active 2022-Q1 to 2026-Q1, terminated after Aura-ROI-Audit)
+- **Logi-Flow B.V.**: Variable quarterly logistics invoice based on shipment volume
+
+Currently the `CONTRACT` flow only has:
+```python
+"CONTRACT": ["Marketing Performance Review", "Logistics Audit / SLA Check"]
+```
+No inbound invoice doc type for contract partners. They are NOT in the SUPPLIERS pool — they are in `external_contracts` in the DNA, and are NOT currently materialised as entities in the prompt engine at all.
+
+**Fix needed**:
+1. Add `"Contract Partner Invoice (Inbound)"` to `BAU_MAP` (target: `CONTRACT`, producing: `Finance`)
+2. Add to `FLOWS["CONTRACT"]` chain
+3. Add to `FINANCIAL_DOC_TYPES`
+4. Add `build_financial_constraints()` branch:
+   - Aura-Global: €15,000/month = €45,000/quarter (until termination 2026-Q1)
+   - Logi-Flow: variable, based on shipment volume (scale with quarterly turnover)
+5. Materialise Aura-Global and Logi-Flow as CONTRACT entities in the entity generation loop so they appear in the priority pool
+6. Respect Aura-Global termination date (2026-Q1 end) — no invoices after that
+7. Add `"Contract Partner Invoice (Inbound)"` to `SILOS` in `document_file_clean.py` → route to `INVOICES_IN.jsonl` (same handle as `Supplier Invoice (Inbound)`)
+
+### After contract invoices are done:
+- Run `generate_full_documents.py` (Phase 3 — LLM generation, costs money)
+- Run `document_file_clean.py` (Phase 4)
+- Re-ingest into Lorenz KMS
+
+---
+
+## SESSION 3 — COMPLETED WORK
+
+**Date**: 2026-04-08 ~07:30 UTC+2
+
+### Contract Partner Invoice (Inbound) — FULLY IMPLEMENTED
+
+All 7 requirements from pending task completed:
+
+1. ✅ **BAU_MAP entry added** (`generate_document_prompts.py:413`):
+   - `"type": "Contract Partner Invoice (Inbound)"`
+   - `"producing": "Finance"`
+   - `"target": "CONTRACT"`
+
+2. ✅ **FLOWS["CONTRACT"] updated** (`generate_document_prompts.py:439`):
+   - Added `"Contract Partner Invoice (Inbound)"` to chain
+
+3. ✅ **FINANCIAL_DOC_TYPES updated** (`generate_document_prompts.py:232`):
+   - Added `"Contract Partner Invoice (Inbound)"` to set
+
+4. ✅ **build_financial_constraints() branch added** (`generate_document_prompts.py:321-345`):
+   - Aura-Global: €15,000/month = €45,000/quarter (active 2022-Q1 through 2026-Q1)
+   - Logi-Flow B.V.: Variable at ~2.5% of quarterly turnover
+   - Termination logic: Aura-Global shows TERMINATED after 2026-Q1
+
+5. ✅ **CONTRACT entities already materialized** (pre-existing from Session 2, `generate_document_prompts.py:343-354`):
+   - Aura-Global and Logi-Flow B.V. already in CONTRACTS list from DNA `external_contracts`
+
+6. ✅ **Aura-Global termination date respected** (implemented in constraint logic)
+
+7. ✅ **SILOS routing added** (`document_file_clean.py:30-31`):
+   - Routes to `INVOICES_IN.jsonl` (shared handle with Supplier Invoice)
+
+---
+
+## SESSION 4 — COMPLETED WORK
+
+**Date**: 2026-04-08 ~07:45 UTC+2
+
+### Legacy Maintenance Invoices — 100% COVERAGE IMPLEMENTED
+
+**Problem:** The 22% maintenance revenue stream (€4.8M total) requires ~3,840 legacy maintenance contracts (Lexicore/Proxima units sold pre-2022), but only ~2,500 invoices were being generated (65% coverage).
+
+**Solution implemented:**
+
+1. ✅ **LEGACY_CUSTOMERS generation** (`generate_document_prompts.py:383-407`):
+   - Calculated implied installed base: Q1 2022 turnover × 22% ÷ €1,250 = **132 legacy customers**
+   - Generated pre-2022 customers with Lexicore/Proxima product assignments
+   - Added to `sim_entities_state.json` for SQL harvesting
+
+2. ✅ **22% priority pool reservation** (`generate_document_prompts.py:582-594`):
+   - Reserved 22% of 35% priority pool = 7.7% of docs for maintenance invoices
+   - Shuffled separately to ensure fair distribution
+
+3. ✅ **Post-quarter maintenance filler** (`generate_document_prompts.py:786-827`):
+   - Tracks `q_maint_count` during main loop
+   - Calculates deficit vs expected (22% of turnover ÷ €1,250)
+   - Generates additional maintenance invoices to reach 100% target
+   - Added ~1,300 extra maintenance invoices
+
+**Results:**
+- **Expected:** 3,840 maintenance contracts (22% of €21.8M ÷ €1,250/qtr)
+- **Actual:** 3,840 maintenance invoices (**100% coverage, exactly**)
+- **Corpus:** 33,828 total documents (30,000 baseline + 3,840 maintenance)
+- **Maintenance share:** 11.4% of corpus
+- **Legacy customers materialized:** 132 (pre-2022 installed base)
+
+**Key Design Decision:**
+- New unit sales (2022-2026) **do NOT** generate maintenance invoices in simulation period
+- Reason: 1-year warranty period means maintenance only starts 2023-2027 (mostly outside sim window)
+- The 22% maintenance revenue is entirely from **legacy installed base** (Lexicore/Proxima units sold pre-2022)
+
+### PHASE 3 RUNNING — LLM GENERATION IN PROGRESS
+
+**Status:** `generate_full_documents.py` executing at europe-west4
+- **Model:** gemini-2.5-flash-lite
+- **Input:** 33,828 prompts from `30K_document_prompts.jsonl`
+- **Output:** `30K_REFINED_MASTER.jsonl` + `REFINERY_GHOSTS.jsonl`
+- **Ghost recovery:** `ghost_harvest.py` ready for Phase 5 if needed
+
+### REMAINING PIPELINE (After Phase 3 completes)
+1. ✅ `generate_document_prompts.py` — **COMPLETE**
+2. ⏳ `generate_full_documents.py` — **RUNNING** (~179 dpm, ETA ~3 hours)
+3. ⏳ `ghost_harvest.py` (if ghosts > 0) — **STANDBY**
+4. ⏳ `document_file_clean.py` (Phase 4) — **READY**
+5. ⏳ Re-ingest into Lorenz KMS — **PENDING**

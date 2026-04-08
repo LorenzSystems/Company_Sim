@@ -16,7 +16,8 @@ __pycache__/
 *$py.class
 venv/
 .env
-
+/tests/
+.windsurf
 # OS
 .DS_Store
 Thumbs.db
