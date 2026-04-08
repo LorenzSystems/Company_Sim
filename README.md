@@ -1,6 +1,9 @@
 # The Lorenz AI Benchmark (Evaluation Set)
 
-This repository contains the **Test Data Generation Software**, the **60,000 Prompt Atlas**, and the **Company DNA Framework** developed by me for testing the Lorenz Knowledge Management System. 
+#WARNING !!! DO NOT USE THIS DATASET UNTIL THIS MESSAGE IS REMOVED - I HAVE IDENTIFIED SIGNIFICANT ISSUES IN THE CREATION OF INVOICES AND INVOICE RELATED DOCUMENTS WHICH I AM NOW ADDRESSING
+
+
+This repository contains the **Test Data Generation Software**, the **30,000 Document Prompt Set**, and the **Company DNA Framework** developed by me for testing the Lorenz Knowledge Management System. 
 
 These assets serve as an independent, deterministic benchmark for evaluating AI performance and EU AI Act compliance.
 
@@ -8,7 +11,7 @@ These assets serve as an independent, deterministic benchmark for evaluating AI 
 
 The default simulation environment (**Data Intelligence B.V.**) isn't just a collection of static files; it's a "living" story of a company undergoing total technological disruption. Key narrative threads include:
 
-*   **The Sovereign Pincer**: Caught between the **US Cloud Act** (extraterritorial data seizure) and the **EU AI Act** (strict transparency mandates), DI B.V. must build the **Trinity System**—an entirely air-gapped, owner-controlled stack—to survive.
+*   **The Data Soverignty Conflict**: Caught between the **US Cloud Act** (extraterritorial data seizure) and the **EU AI Act** (strict transparency mandates), DI B.V. must build the **Trinity System**—an entirely air-gapped, owner-controlled stack—to survive.
 *   **The 2025 "Margin Collapse"**: Just as the pivot to AI begins, global RAM and GPU spot prices (specifically from suppliers like **CoreMem** and **Pixelation Corp**) surge, decimating the once-profitable Proxima KMS margins and forcing a desperate search for alternatives.
 *   **The R&D Cultural War**: The influx of specialized AI/ML talent to build Trinity creates a "cultural divide" with the old-guard Bayesian developers, leading to heated email chains, technical friction, and key staff departure.
 *   **The "Aura Audit" Tension**: During the financial crisis, the **Board** instigates a high-stakes audit of the **Aura-Global** marketing contract, resulting in a stressed legal battle and eventual contract termination.
