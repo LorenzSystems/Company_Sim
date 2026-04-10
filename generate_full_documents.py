@@ -81,8 +81,8 @@ async def main():
     if skip_to > 0:
         print(f"♻️ Resuming from line {skip_to}...")
     
-    semaphore = asyncio.Semaphore(15) 
-    display_target = os.getenv("TOTAL_DOCS", "60000")
+    semaphore = asyncio.Semaphore(10) 
+    display_target = int(os.getenv("TOTAL_DOCS", "60000"))
     print(f"🚀 Launching the 'Full Monty' {display_target} Marathon at {LOCATION}...")
     
     start_time = time.time()
@@ -100,8 +100,16 @@ async def main():
         # Process in manageable chunks to keep event loop responsive
         CHUNK_SIZE = 100
         while True:
+            # Check if we've hit the TOTAL_DOCS limit
+            if (count + ghost_count + skip_to) >= display_target:
+                print(f"\n🎯 TARGET REACHED: {display_target} documents processed. Stopping.")
+                break
+            
             chunk = []
             for _ in range(CHUNK_SIZE):
+                # Check limit before reading each line
+                if (count + ghost_count + skip_to) >= display_target:
+                    break
                 line = f_in.readline()
                 if not line: break
                 chunk.append(line)

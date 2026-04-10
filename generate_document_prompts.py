@@ -80,11 +80,16 @@ SME_INDUSTRIES = [
 
 def get_time_score(label):
     """
-    Normalizes a quarter label (e.g., '2022 Q1') into a sortable integer.
+    Normalizes a quarter label (e.g., '2022 Q1' or '2022-Q1') into a sortable integer.
     Used to ensure chronological integrity during prompt generation.
     """
-    parts = label.split()
-    return int(parts[0]) * 10 + int(parts[1][1])
+    # Normalize: handle both "2022 Q1" and "2022-Q1" formats
+    clean_label = label.replace('-', ' ').replace('_', ' ')
+    parts = clean_label.split()
+    year = [p for p in parts if len(p) == 4 and p.isdigit()][0]
+    q_part = [p for p in parts if 'Q' in p.upper()][0]
+    q_num = q_part.upper().replace('Q', '')
+    return int(year) * 10 + int(q_num)
 
 def generate_name():
     return f"{random.choice(prefixes)}{random.choice(cores)} {random.choice(suffixes)}"
@@ -232,7 +237,203 @@ FINANCIAL_DOC_TYPES = {
     "Contract Partner Invoice (Inbound)",
 }
 
-def build_financial_constraints(bau_type, q_label, q_turnover, year, supplier_name=None):
+DOCUMENT_TEMPLATES = {
+    "Invoice": (
+        "# INVOICE\n\n"
+        "**Invoice #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**From:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL | BTW Nr: NL123456789B01 | IBAN: NL91 ABNA 0417 1643 00\n"
+        "**To:** {counterparty}, {country}\n\n"
+        "---\n\n"
+        "| # | Description | Qty | Unit Price | Line Total |\n"
+        "|---|-------------|-----|-----------|------------|\n"
+        "| 1 | {product_desc} | 1 | {unit_price} | {line_total} |\n\n"
+        "---\n\n"
+        "**Subtotal (ex. BTW):** {subtotal}\n"
+        "**BTW (21%):** {btw_amount}\n"
+        "**TOTAL DUE:** {total}\n\n"
+        "**Payment Terms:** 30 days net from invoice date\n"
+        "*Authorised by: {author_name}, {author_title}*"
+    ),
+    "Sales Order": (
+        "# SALES ORDER\n\n"
+        "**Order #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**Seller:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL\n"
+        "**Buyer:** {counterparty}, {country}\n\n"
+        "---\n\n"
+        "| # | Product | Qty | Unit Price | Line Total |\n"
+        "|---|---------|-----|-----------|------------|\n"
+        "| 1 | {product_desc} | 1 | {unit_price} | {line_total} |\n\n"
+        "---\n\n"
+        "**Order Total (ex. BTW):** {subtotal}\n"
+        "**BTW (21%):** {btw_amount}\n"
+        "**TOTAL:** {total}\n\n"
+        "**Delivery:** Within 30 days of order confirmation\n"
+        "**Payment Terms:** 30 days net\n"
+        "*Approved by: {author_name}, {author_title}*"
+    ),
+    "Delivery Note": (
+        "# DELIVERY NOTE\n\n"
+        "**Delivery Note #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**From:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL\n"
+        "**To:** {counterparty}, {country}\n\n"
+        "---\n\n"
+        "| # | Item | Description | Qty | Condition |\n"
+        "|---|------|-------------|-----|-----------|\n"
+        "| 1 | {product_desc} | System installation package | 1 | New |\n\n"
+        "---\n\n"
+        "**Delivery Status:** Delivered\n"
+        "**Received by:** _____________________________ Date: ____________\n"
+        "*Dispatched by: {author_name}, {author_title}*"
+    ),
+    "Purchase Order": (
+        "# PURCHASE ORDER\n\n"
+        "**PO #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**Buyer:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL\n"
+        "**Supplier:** {counterparty}, {country}\n\n"
+        "---\n\n"
+        "| # | Component | Description | Qty | Unit Price | Line Total |\n"
+        "|---|-----------|-------------|-----|-----------|------------|\n"
+        "| 1 | {product_desc} | As per component specification | 1 | {unit_price} | {line_total} |\n\n"
+        "---\n\n"
+        "**Subtotal (ex. BTW):** {subtotal}\n"
+        "**BTW (21%):** {btw_amount}\n"
+        "**TOTAL ORDER VALUE:** {total}\n\n"
+        "**Required Delivery Date:** Within 21 days\n"
+        "**Payment Terms:** 30 days net\n"
+        "*Authorised by: {author_name}, {author_title}*"
+    ),
+    "Logistics Component Receipt": (
+        "# LOGISTICS COMPONENT RECEIPT\n\n"
+        "**Receipt #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**Supplier:** {counterparty}, {country}\n"
+        "**Received by:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL\n\n"
+        "---\n\n"
+        "| # | Component | Description | Qty Ordered | Qty Received | Condition |\n"
+        "|---|-----------|-------------|-------------|--------------|----------|\n"
+        "| 1 | {product_desc} | As per PO specification | 1 | 1 | Accepted |\n\n"
+        "---\n\n"
+        "**Receipt Status:** All items received and inspected\n"
+        "**Quality Check:** Passed\n"
+        "**Goods Accepted by:** _____________________________ Date: ____________\n"
+        "*Processed by: {author_name}, {author_title}*"
+    ),
+    "Supplier Invoice (Inbound)": (
+        "# SUPPLIER INVOICE\n\n"
+        "**Invoice #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**From (Supplier):** {counterparty}, {country}\n"
+        "**To (Buyer):** Data Intelligence B.V., Herengracht 100, Amsterdam, NL | BTW Nr: NL123456789B01\n\n"
+        "---\n\n"
+        "| # | Component | Description | Qty | Unit Price | Line Total |\n"
+        "|---|-----------|-------------|-----|-----------|------------|\n"
+        "| 1 | {product_desc} | As per purchase order | 1 | {unit_price} | {line_total} |\n\n"
+        "---\n\n"
+        "**Subtotal (ex. BTW):** {subtotal}\n"
+        "**BTW (21%):** {btw_amount}\n"
+        "**TOTAL DUE:** {total}\n\n"
+        "**Payment Terms:** 30 days net from invoice date\n"
+        "*Verified by: {author_name}, {author_title}*"
+    ),
+    "Maintenance Contract Invoice": (
+        "# MAINTENANCE CONTRACT INVOICE\n\n"
+        "**Invoice #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**From:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL | BTW Nr: NL123456789B01 | IBAN: NL91 ABNA 0417 1643 00\n"
+        "**To:** {counterparty}, {country}\n\n"
+        "---\n\n"
+        "| # | Service | Period | Unit Price | Total |\n"
+        "|---|---------|--------|-----------|-------|\n"
+        "| 1 | Quarterly Maintenance Contract — {product_desc} | {quarter} | {unit_price} | {line_total} |\n\n"
+        "---\n\n"
+        "**Subtotal (ex. BTW):** {subtotal}\n"
+        "**BTW (21%):** {btw_amount}\n"
+        "**TOTAL DUE:** {total}\n\n"
+        "**Payment Terms:** 14 days net from invoice date\n"
+        "*Issued by: {author_name}, {author_title}*"
+    ),
+    "Contract Partner Invoice (Inbound)": (
+        "# CONTRACT PARTNER INVOICE\n\n"
+        "**Invoice #:** {doc_id}\n"
+        "**Date:** {date}\n"
+        "**Quarter:** {quarter}\n\n"
+        "**From (Contractor):** {counterparty}, {country}\n"
+        "**To:** Data Intelligence B.V., Herengracht 100, Amsterdam, NL | BTW Nr: NL123456789B01\n\n"
+        "---\n\n"
+        "| # | Service | Period | Monthly Rate | Total |\n"
+        "|---|---------|--------|-------------|-------|\n"
+        "| 1 | {product_desc} | {quarter} | {unit_price} | {line_total} |\n\n"
+        "---\n\n"
+        "**Subtotal (ex. BTW):** {subtotal}\n"
+        "**BTW (21%):** {btw_amount}\n"
+        "**TOTAL DUE:** {total}\n\n"
+        "**Payment Terms:** 30 days net from invoice date\n"
+        "*Approved by: {author_name}, {author_title}*"
+    ),
+}
+
+
+def get_doc_opening(bau_type, client_name):
+    di = "Data Intelligence B.V."
+    if bau_type in ("Sales Order", "Invoice", "Delivery Note", "Maintenance Contract Invoice"):
+        return f"Generate a {bau_type} from {di} to {client_name} as a JSON object."
+    elif bau_type == "Purchase Order":
+        return f"Generate a Purchase Order from {di} to {client_name} as a JSON object."
+    elif bau_type == "Logistics Component Receipt":
+        return f"Generate a Logistics Component Receipt from {client_name} to {di} as a JSON object."
+    elif bau_type == "Supplier Invoice (Inbound)":
+        return f"Generate a Supplier Invoice from {client_name} to {di} as a JSON object."
+    elif bau_type == "Contract Partner Invoice (Inbound)":
+        return f"Generate a Contract Partner Invoice from {client_name} to {di} as a JSON object."
+    else:
+        return f"Generate a {bau_type} for {di} as a JSON object."
+
+
+def calculate_installed_base(q_idx, logs, legacy_customers, unit_sales_by_quarter):
+    """
+    Calculates the maintenance contract installed base for a given quarter.
+    
+    Legacy customers (pre-2022) + New customers whose warranty expired (4+ quarters after signup).
+    Applies quarterly churn rate to both pools.
+    
+    Returns: (total_base, legacy_count, post_warranty_count, contract_rate, expected_contracts)
+    """
+    _churn_rate_per_q = 0.0125  # ~5% annual churn
+    _warranty_quarters = 4  # 1 year warranty
+    
+    # Legacy base (pre-2022) - apply quarterly churn
+    _legacy_active_count = int(len(legacy_customers) * (1 - _churn_rate_per_q))
+    
+    # Calculate post-warranty units: sum unit sales from 4+ quarters ago
+    _post_warranty_units = 0
+    for q_idx_past in range(0, q_idx - _warranty_quarters + 1):  # Quarters where warranty expired
+        if q_idx_past < len(logs):
+            past_q_label = logs[q_idx_past]['quarter']
+            units_sold_that_q = unit_sales_by_quarter.get(past_q_label, 0)
+            quarters_since_sale = q_idx - q_idx_past
+            survival_rate = (1 - _churn_rate_per_q) ** quarters_since_sale
+            _post_warranty_units += int(units_sold_that_q * survival_rate)
+    
+    # Total installed base paying maintenance this quarter
+    _total_installed_base = _legacy_active_count + _post_warranty_units
+    _contract_rate = SERVICE_CONTRACT_ANNUAL // 4  # €1,250 per quarter
+    _expected_contracts = max(1, _total_installed_base)
+    
+    return (_total_installed_base, _legacy_active_count, _post_warranty_units, _contract_rate, _expected_contracts)
+
+
+def build_financial_constraints(bau_type, q_label, q_turnover, year, supplier_name=None, installed_base=None):
     """
     Builds a FINANCIAL CONSTRAINTS block for injection into financial document prompts.
     Provides the LLM with quarter-specific pricing anchors so generated documents
@@ -290,17 +491,24 @@ def build_financial_constraints(bau_type, q_label, q_turnover, year, supplier_na
         )
 
     elif bau_type == "Maintenance Contract Invoice":
-        maint_revenue_pct = 22
-        q_maint_revenue = int(q_turnover * maint_revenue_pct / 100)
-        # Annual contract at €5k/year = €1,250/quarter per unit
-        q_contract_rate = SERVICE_CONTRACT_ANNUAL // 4
-        implied_contracts = max(1, q_maint_revenue // q_contract_rate)
+        # Use pre-calculated installed base if provided, otherwise calculate inline
+        if installed_base:
+            _total_base, _legacy_count, _post_warranty_count, _contract_rate, _expected_contracts = installed_base
+        else:
+            # Fallback: minimal info if no base provided (shouldn't happen in normal flow)
+            _contract_rate = SERVICE_CONTRACT_ANNUAL // 4
+            _expected_contracts = max(1, int(q_turnover * 0.22 / _contract_rate))
+            _total_base = _expected_contracts
+            _legacy_count = 0
+            _post_warranty_count = 0
+        
+        _q_maint_revenue = _expected_contracts * _contract_rate
         return (
-            f"FINANCIAL CONSTRAINTS: Legacy Maintenance Contracts (Lexicore & Proxima KMS units) represent ~{maint_revenue_pct}% of total revenue. "
-            f"Quarter target turnover ~\u20ac{q_turnover:,} \u2192 maintenance revenue this quarter ~\u20ac{q_maint_revenue:,}. "
-            f"Annual contract rate per unit: \u20ac{SERVICE_CONTRACT_ANNUAL:,}/year (\u20ac{q_contract_rate:,}/quarter). "
-            f"Implied active maintenance contracts this quarter: ~{implied_contracts}. "
-            f"This invoice covers one customer's quarterly maintenance billing (\u20ac{q_contract_rate:,}) for their installed Lexicore or Proxima KMS unit. "
+            f"FINANCIAL CONSTRAINTS: Maintenance Contracts are independent of hardware sales revenue. "
+            f"Installed base: ~{_total_base} units ({_legacy_count} legacy + {_post_warranty_count} post-warranty new units). "
+            f"Annual contract rate: \u20ac{SERVICE_CONTRACT_ANNUAL:,}/year (\u20ac{_contract_rate:,}/quarter per unit). "
+            f"Total quarterly maintenance revenue: ~\u20ac{_q_maint_revenue:,}. "
+            f"This invoice covers one customer's quarterly maintenance billing (\u20ac{_contract_rate:,}). "
             f"Do not invent product names or prices."
         )
 
@@ -462,11 +670,28 @@ ENTITY_STATE = {} # Tracks {id: {"last_type": "...", "quarter": "..."}}
 # Forward-leaning Flows
 # Update FLOWS
 FLOWS = {
-    "CUSTOMER": ["Sales Order", "Delivery Note", "Invoice", "Technical Maintenance Log"],
+    "CUSTOMER": ["Sales Order", "Delivery Note", "Invoice"],
+    "MAINTENANCE": ["Maintenance Contract Invoice"],
     "SUPPLIER": ["Purchase Order", "Logistics Component Receipt", "Supplier Invoice (Inbound)"],
-    "CONTRACT": ["Marketing Performance Review", "Logistics Audit / SLA Check", "Contract Partner Invoice (Inbound)"]
+    "CONTRACTOR": ["Contract Partner Invoice (Inbound)"]
 }
-# NOTE: "Maintenance Contract Invoice" removed from CUSTOMER flow because:
+
+# All doc types that are generated as sequential flows — must NEVER appear as BAU
+FLOW_TYPES = {doc_type for flow in FLOWS.values() for doc_type in flow}
+
+# 3-letter prefix per FLOW doc type — embedded in SEQ_ chain doc IDs for self-description
+DOC_TYPE_PREFIX = {
+    "Sales Order":                       "SAL",
+    "Delivery Note":                     "DEL",
+    "Invoice":                           "INV",
+    "Maintenance Contract Invoice":      "MCI",
+    "Purchase Order":                    "POR",
+    "Logistics Component Receipt":       "REC",
+    "Supplier Invoice (Inbound)":        "SIN",
+    "Contract Partner Invoice (Inbound)":"CON",
+}
+# NOTE: "Technical Maintenance Log" removed from CUSTOMER flow — now handled ad-hoc.
+# "Maintenance Contract Invoice" is now a standalone MAINTENANCE flow because:
 # 1. New units have 1-year warranty before maintenance starts (would be 2023-2027, mostly outside sim)
 # 2. Legacy maintenance (pre-2022 units) handled by post-quarter filler at 100% coverage
 
@@ -490,15 +715,231 @@ def get_target_units(q_log):
     # Only hardware revenue drives actual unit builds and therefore Purchase Orders.
     MAINTENANCE_PCT = 0.22
     hw_turnover = int(turnover * (1 - MAINTENANCE_PCT))
-    # CHAIN_MULTIPLIER: scales hardware unit count up to a document-volume target.
-    # 1 real unit sale seeds a 5-step customer chain. Without scaling, only ~6-18
-    # chains are seeded per quarter, producing <5% financial docs. A multiplier of
-    # 3 seeds ~18-54 chains/quarter, giving a realistic financial doc density.
-    CHAIN_MULTIPLIER = 3
-    return max(1, (hw_turnover // price) * CHAIN_MULTIPLIER)
+    return max(1, hw_turnover // price)
 
-# Pre-calculate targets for all quarters
+# Pre-calculate targets for all quarters (with chain multiplier for document volume)
 TARGETS = {q_log['quarter']: get_target_units(q_log) for q_log in logs}
+
+# Calculate actual unit sales given total turnover and rising maintenance base
+# Q1 2022 starts at 78% hardware / 22% maintenance, then maintenance grows with installed base
+def calculate_quarter_unit_sales(q_log, installed_base_count):
+    """
+    Calculate units sold given total turnover and current maintenance base.
+    
+    As installed base grows, maintenance revenue rises, reducing hardware % of turnover.
+    Unit sales = (Total turnover - Maintenance revenue) / unit_price
+    """
+    fin = q_log.get('financial_summary', {})
+    turnover = fin.get('turnover_approx_eur') or fin.get('turnover_eur', 0)
+    year = int(q_log['quarter'].split('-')[0])
+    price = PRICES["PROXIMA"] if year < 2025 else PRICES["TRINITY"]
+    
+    # Maintenance revenue from installed base (€1,250/quarter per unit)
+    maint_revenue = installed_base_count * SERVICE_CONTRACT_QUARTERLY
+    
+    # Hardware revenue is what's left after maintenance
+    hw_revenue = max(0, turnover - maint_revenue)
+    
+    # Units sold = hardware revenue / unit price
+    return max(0, hw_revenue // price)
+
+# We need to calculate iteratively since installed base depends on past sales
+# First pass: estimate using initial 22% assumption
+UNIT_SALES_BY_QUARTER = {}
+_installed_base = len(LEGACY_CUSTOMERS)  # Start with pre-2022 legacy
+
+for q_log in logs:
+    q_label = q_log['quarter']
+    units = calculate_quarter_unit_sales(q_log, _installed_base)
+    UNIT_SALES_BY_QUARTER[q_label] = units
+    # Add these units to installed base (they'll exit warranty 4Q later)
+    _installed_base += units
+
+def generate_quarter_sequential_flows(q_label, q_idx, q_log, logs, docs_per_quarter):
+    """
+    Generate all sequential flow documents for a single quarter.
+    
+    Anchors origins in THIS quarter, with transactions completing in this 
+    or subsequent quarters. Returns the priority pool of documents ready 
+    for prompt generation.
+    
+    Args:
+        q_label: Quarter string (e.g., "2022-Q1")
+        q_idx: Index in the logs array
+        q_log: The quarter log data with financial_summary, key_events, etc.
+        logs: Full array of all quarter logs
+        docs_per_quarter: Target documents per quarter (for capping priority pool)
+    
+    Returns:
+        tuple: (priority_pool, active_customers, active_suppliers, current_q_score, year)
+            - priority_pool: List of document dicts with keys: id, name, type, role
+            - active_customers: List of customer entities active this quarter
+            - active_suppliers: List of supplier entities active this quarter  
+            - current_q_score: Numeric time score for the quarter
+            - year: Year extracted from quarter
+    """
+    global _sales_chain_counter, _supplier_chain_counter, _contract_chain_counter
+    num_quarters = len(logs)
+    current_q_score = get_time_score(q_label)
+    year = current_q_score // 10
+    
+    # Quarter-specific pool of entities who signed up by now
+    active_customers = [c for c in CUSTOMERS if current_q_score >= get_time_score(c['signup_date'])]
+    active_suppliers = [s for s in SUPPLIERS if current_q_score >= get_time_score(s.get('supplier_since', '2022 Q1'))]
+    
+    # 1. SUPPLIER CHAINS: Budget-aware procurement loop using NEXT quarter's projected hw_budget
+    # ±15% random variance simulates real procurement planning imprecision
+    supplier_chains = []
+    if q_idx + 1 < num_quarters and active_suppliers:
+        next_q_log = logs[q_idx + 1]
+        next_fin = next_q_log.get('financial_summary', {})
+        next_turnover = next_fin.get('turnover_approx_eur') or next_fin.get('turnover_eur', 0)
+        next_year = int(next_q_log['quarter'].split('-')[0])
+        next_unit_price = PRICES["PROXIMA"] if next_year < 2025 else PRICES["TRINITY"]
+        MAINTENANCE_PCT = 0.22
+        COGS_PCT = 0.20  # 20% of hw revenue = COGS target
+        next_hw_budget = int(next_turnover * (1 - MAINTENANCE_PCT))
+        # Apply ±15% random procurement variance (projection uncertainty)
+        variance = random.uniform(-0.15, 0.15)
+        bom_budget = int(next_hw_budget * COGS_PCT * (1 + variance))
+        # Allocate pallet cost equally across active suppliers (each chain = one pallet)
+        base_pallet_cost = max(1000, bom_budget // len(active_suppliers)) if active_suppliers else 0
+        # RAM price spike: CoreMem Inc. uplift on BASE price (not cumulative)
+        # 2025-Q2: +20%, 2025-Q3: +40%, 2025-Q4+: +40%
+        COGS_SPIKE_SUPPLIERS = {"CoreMem Inc. (South Korea)", "Pixelation Corp. (USA)"}
+        COGS_SPIKE_MULTIPLIERS = {
+            "2025-Q2": 1.20, "2025-Q3": 1.40, "2025-Q4": 1.40,
+            "2026-Q1": 1.40, "2026-Q2": 1.40,
+        }
+        bom_spent = 0
+        skip_invoice = (q_label == "2026-Q2" and current_q_score == 20262)
+        while bom_spent < bom_budget and active_suppliers:
+            for s in active_suppliers:
+                if bom_spent >= bom_budget:
+                    break
+                if s['name'] in COGS_SPIKE_SUPPLIERS and q_label in COGS_SPIKE_MULTIPLIERS:
+                    pallet_cost = int(base_pallet_cost * COGS_SPIKE_MULTIPLIERS[q_label])
+                else:
+                    pallet_cost = base_pallet_cost
+                _supplier_chain_counter += 1
+                chain = [
+                    {"id": s['id'], "name": s['name'], "type": "Purchase Order", "role": "SUPPLIER", "chain_day": 1, "origin_quarter": q_label, "pallet_cost": pallet_cost, "chain_doc_id": f"SEQ_POR_{s['id']}_{_supplier_chain_counter:04d}"},
+                    {"id": s['id'], "name": s['name'], "type": "Logistics Component Receipt", "role": "SUPPLIER", "chain_day": 15, "origin_quarter": q_label, "pallet_cost": pallet_cost, "chain_doc_id": f"SEQ_REC_{s['id']}_{_supplier_chain_counter:04d}"},
+                ]
+                if not skip_invoice:
+                    chain.append({"id": s['id'], "name": s['name'], "type": "Supplier Invoice (Inbound)", "role": "SUPPLIER", "chain_day": 30, "origin_quarter": q_label, "pallet_cost": pallet_cost, "chain_doc_id": f"SEQ_SIN_{s['id']}_{_supplier_chain_counter:04d}"})
+                supplier_chains.extend(chain)
+                bom_spent += pallet_cost
+
+    # 2. SALES CHAINS: Budget-aware generator — consume quarterly HW turnover target
+    # stopping when actual invoiced revenue lands within ±10% of DNA target.
+    sales_chains = []
+    fin = q_log.get('financial_summary', {})
+    q_turnover = fin.get('turnover_approx_eur') or fin.get('turnover_eur', 0)
+    year = int(q_label.split('-')[0])
+    unit_price = PRICES["PROXIMA"] if year < 2025 else PRICES["TRINITY"]
+    MAINTENANCE_PCT = 0.22
+    hw_budget = int(q_turnover * (1 - MAINTENANCE_PCT))  # hardware-only turnover target
+    tolerance = 0.10
+    hw_invoiced = 0
+    while active_customers:
+        # Stop if we are within +10% of the hw_budget
+        if hw_invoiced >= hw_budget * (1 - tolerance):
+            break
+        # Also stop if we've already exceeded by more than +10%
+        if hw_invoiced > hw_budget * (1 + tolerance):
+            break
+        c = random.choice(active_customers)
+        _sales_chain_counter += 1
+        sales_chains.extend([
+            {"id": c['id'], "name": c['name'], "type": "Sales Order", "role": "CUSTOMER", "chain_day": 1, "origin_quarter": q_label, "chain_doc_id": f"SEQ_SAL_{c['id']}_{_sales_chain_counter:04d}"},
+            {"id": c['id'], "name": c['name'], "type": "Delivery Note", "role": "CUSTOMER", "chain_day": 15, "origin_quarter": q_label, "chain_doc_id": f"SEQ_DEL_{c['id']}_{_sales_chain_counter:04d}"},
+            {"id": c['id'], "name": c['name'], "type": "Invoice", "role": "CUSTOMER", "chain_day": 30, "origin_quarter": q_label, "chain_doc_id": f"SEQ_INV_{c['id']}_{_sales_chain_counter:04d}"},
+        ])
+        hw_invoiced += unit_price
+
+    # 3. CONTRACT INVOICES: Generate inbound invoices from contract partners
+    # Aura-Global: €15k/month = €45k/quarter (active through 2026-Q1, then terminated)
+    # Logi-Flow B.V.: Variable logistics costs (~2.5% of quarterly turnover)
+    contract_docs = []
+    aura_active = current_q_score <= 20261  # Active through 2026 Q1
+    for contract in CONTRACTS:
+        if contract['name'] == "Aura-Global" and aura_active:
+            _contract_chain_counter += 1
+            contract_docs.append({"id": contract['id'], "name": contract['name'], "type": "Contract Partner Invoice (Inbound)", "role": "CONTRACTOR", "chain_doc_id": f"SEQ_CON_{contract['id']}_{_contract_chain_counter:04d}"})
+        elif contract['name'] == "Logi-Flow B.V.":
+            _contract_chain_counter += 1
+            contract_docs.append({"id": contract['id'], "name": contract['name'], "type": "Contract Partner Invoice (Inbound)", "role": "CONTRACTOR", "chain_doc_id": f"SEQ_CON_{contract['id']}_{_contract_chain_counter:04d}"})
+
+    # 4. LEGACY MAINTENANCE: Generate invoices for pre-2022 installed base
+    # These are recurring invoices from a STABLE installed base (not tied to quarterly turnover)
+    # The installed base churns slowly (~5% annually), not with sales fluctuations
+    legacy_maint_docs = []
+    # Stable base: all legacy customers minus quarterly churn (1.25% per quarter = ~5% annually)
+    _churn_rate_per_q = 0.0125
+    _available_legacy = [lc for lc in LEGACY_CUSTOMERS if random.random() > _churn_rate_per_q]
+    # Generate invoices for all available legacy customers (100% coverage of active base)
+    if _available_legacy:
+        for lc in _available_legacy:
+            legacy_maint_docs.append({"id": lc['id'], "name": lc['name'], "type": "Maintenance Contract Invoice", "role": "MAINTENANCE"})
+
+    # 5. ADVANCE FLOWS: Advance existing chains from PREVIOUS quarters
+    # These docs complete transactions anchored in prior quarters
+    advancing_docs = []
+    for entity_id, state in list(ENTITY_STATE.items()):
+        # Determine role from entity ID prefix
+        if entity_id.startswith("SUP_"):
+            role = "SUPPLIER"
+        elif entity_id.startswith("CON_"):
+            role = "CONTRACTOR"
+        else:
+            role = "CUSTOMER"
+        flow = FLOWS[role]
+        try:
+            current_idx = flow.index(state['last_type'])
+            if current_idx + 1 < len(flow):
+                next_type = flow[current_idx + 1]
+                name = next((e['name'] for e in (CUSTOMERS + SUPPLIERS + CONTRACTS + LEGACY_CUSTOMERS) if e['id'] == entity_id), None)
+                if name is None:
+                    print(f"⚠️ Entity {entity_id} not found in entity lists, skipping advancement")
+                    continue
+                # Assign a chain_doc_id for advancing docs using the same prefix map
+                _adv_prefix = DOC_TYPE_PREFIX.get(next_type, "SEQ")
+                if role == "SUPPLIER":
+                    _supplier_chain_counter += 1
+                    _adv_chain_id = f"SEQ_{_adv_prefix}_{entity_id}_{_supplier_chain_counter:04d}"
+                elif role == "CUSTOMER":
+                    _sales_chain_counter += 1
+                    _adv_chain_id = f"SEQ_{_adv_prefix}_{entity_id}_{_sales_chain_counter:04d}"
+                elif role == "CONTRACTOR":
+                    _contract_chain_counter += 1
+                    _adv_chain_id = f"SEQ_{_adv_prefix}_{entity_id}_{_contract_chain_counter:04d}"
+                else:
+                    _adv_chain_id = f"SEQ_{_adv_prefix}_{entity_id}_ADV"
+                advancing_docs.append({"id": entity_id, "name": name, "type": next_type, "role": role, "chain_doc_id": _adv_chain_id})
+        except ValueError:
+            continue
+
+    # Combine priority docs — cap at 35% of quarter slots so narrative/project
+    # docs always have room. Financial density targets ~25% of total corpus.
+    # NOTE: Maintenance invoices are handled by post-quarter filler for 100% coverage
+    # NOTE: Contract invoices are RECURRING BILLING (like maintenance) - not capped
+    priority_pool = supplier_chains + sales_chains + advancing_docs
+    random.shuffle(priority_pool)
+    max_priority = int(docs_per_quarter * 0.35)
+    priority_pool = priority_pool[:max_priority]
+    
+    # Contract invoices are mandatory recurring billing - add after cap
+    priority_pool = priority_pool + contract_docs
+    
+    return priority_pool, active_customers, active_suppliers, current_q_score, year
+
+
+# Rolling chain counters — shared across all quarters
+_sales_chain_counter = 0
+_supplier_chain_counter = 0
+_maint_chain_counter = 0
+_contract_chain_counter = 0
 
 with open(OUTPUT_FILE, "w") as f:
     num_quarters = len(logs)
@@ -509,80 +950,10 @@ with open(OUTPUT_FILE, "w") as f:
     
     for q_idx, q_log in enumerate(logs):
         q_label = q_log['quarter']
-        current_q_score = get_time_score(q_label)
-        year = current_q_score // 10
         
-        # Quarter-specific pool of entities who signed up by now
-        active_customers = [c for c in CUSTOMERS if current_q_score >= get_time_score(c['signup_date'])]
-        active_suppliers = [s for s in SUPPLIERS if current_q_score >= get_time_score(s.get('supplier_since', '2022 Q1'))]
-        
-        # 1. PROCUREMENT: Order ahead for NEXT quarter's sales (if not last quarter)
-        procurement_docs = []
-        if q_idx + 1 < num_quarters:
-            next_q_label = logs[q_idx+1]['quarter']
-            units_needed = TARGETS[next_q_label]
-            for _ in range(units_needed):
-                for s in active_suppliers:
-                    procurement_docs.append({"id": s['id'], "name": s['name'], "type": "Purchase Order", "role": "SUPPLIER"})
-
-        # 2. SALES: New sales for THIS quarter
-        sales_docs = []
-        this_q_units = TARGETS[q_label]
-        for _ in range(this_q_units):
-            if not active_customers:
-                break
-            c = random.choice(active_customers)
-            sales_docs.append({"id": c['id'], "name": c['name'], "type": "Sales Order", "role": "CUSTOMER"})
-
-        # 3. CONTRACT INVOICES: Generate inbound invoices from contract partners
-        # Aura-Global: €15k/month = €45k/quarter (active through 2026-Q1, then terminated)
-        # Logi-Flow B.V.: Variable logistics costs (~2.5% of quarterly turnover)
-        contract_docs = []
-        aura_active = current_q_score <= 20261  # Active through 2026 Q1
-        for contract in CONTRACTS:
-            if contract['name'] == "Aura-Global" and aura_active:
-                contract_docs.append({"id": contract['id'], "name": contract['name'], "type": "Contract Partner Invoice (Inbound)", "role": "CONTRACT"})
-            elif contract['name'] == "Logi-Flow B.V.":
-                contract_docs.append({"id": contract['id'], "name": contract['name'], "type": "Contract Partner Invoice (Inbound)", "role": "CONTRACT"})
-
-        # 4. LEGACY MAINTENANCE: Generate invoices for pre-2022 installed base
-        # Calculate required maintenance invoices for this quarter based on 22% revenue target
-        legacy_maint_docs = []
-        _fin = q_log.get('financial_summary', {})
-        _q_turnover = _fin.get('turnover_approx_eur') or _fin.get('turnover_eur', 0)
-        _q_maint_revenue = _q_turnover * 0.22
-        _q_maint_contracts_needed = max(1, int(_q_maint_revenue / SERVICE_CONTRACT_QUARTERLY))
-        # Sample from legacy customers (limit to available, with some churn simulation)
-        _available_legacy = [lc for lc in LEGACY_CUSTOMERS if random.random() > 0.05]  # 5% annual churn
-        if _available_legacy:
-            for _ in range(min(_q_maint_contracts_needed, len(_available_legacy))):
-                lc = random.choice(_available_legacy)
-                legacy_maint_docs.append({"id": lc['id'], "name": lc['name'], "type": "Maintenance Contract Invoice", "role": "CUSTOMER"})
-
-        # 5. ADVANCE FLOWS: Advance existing chains
-        advancing_docs = []
-        for entity_id, state in list(ENTITY_STATE.items()):
-            role = "SUPPLIER" if entity_id.startswith("SUP_") else "CUSTOMER"
-            flow = FLOWS[role]
-            try:
-                current_idx = flow.index(state['last_type'])
-                if current_idx + 1 < len(flow):
-                    next_type = flow[current_idx + 1]
-                    name = next((e['name'] for e in (CUSTOMERS + SUPPLIERS + LEGACY_CUSTOMERS) if e['id'] == entity_id), None)
-                    if name is None:
-                        print(f"⚠️ Entity {entity_id} not found in entity lists, skipping advancement")
-                        continue
-                    advancing_docs.append({"id": entity_id, "name": name, "type": next_type, "role": role})
-            except ValueError:
-                continue
-
-        # Combine priority docs — cap at 35% of quarter slots so narrative/project
-        # docs always have room. Financial density targets ~25% of total corpus.
-        # NOTE: Maintenance invoices are handled by post-quarter filler for 100% coverage
-        priority_pool = procurement_docs + sales_docs + contract_docs + advancing_docs
-        random.shuffle(priority_pool)
-        max_priority = int(docs_per_quarter * 0.35)
-        priority_pool = priority_pool[:max_priority]
+        # Generate all sequential flows for this quarter in one batch
+        priority_pool, active_customers, active_suppliers, current_q_score, year = \
+            generate_quarter_sequential_flows(q_label, q_idx, q_log, logs, docs_per_quarter)
         
         # --- REFINED CORE GENERATOR LOOP ---
         for i in range(docs_per_quarter):
@@ -610,7 +981,13 @@ with open(OUTPUT_FILE, "w") as f:
                 else:
                     client = random.choice(active_suppliers) if random.random() < 0.15 else random.choice(active_customers)
                 client_id = client['id']
-                role_type = "SUPPLIER" if client_id.startswith("SUP_") else "CUSTOMER"
+                # Determine role from entity ID prefix
+                if client_id.startswith("SUP_"):
+                    role_type = "SUPPLIER"
+                elif client_id.startswith("CON_"):
+                    role_type = "CONTRACTOR"
+                else:
+                    role_type = "CUSTOMER"
                 bau_type = None
 
             # 2. GLOBAL DEBT PHYSICS (Applies to EVERY document for a RISK customer in 2025+)
@@ -678,13 +1055,13 @@ with open(OUTPUT_FILE, "w") as f:
                         min_sec = 30
                     is_long_form = True
                 else:
-                    # Fallback to BAU (exclude Maintenance Contract Invoice - handled by filler)
-                    eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] != "Maintenance Contract Invoice"]
+                    # Fallback to BAU (exclude all FLOW types - handled by sequential engine)
+                    eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] not in FLOW_TYPES]
                     bau = random.choice(eligible_bau)
                     bau_type, is_long_form, focus, producing_dept, interest_group, min_sec = bau['type'], bau['is_long'], f"BAU: {bau['type']}", bau['producing'], bau['interest'], bau['min_sec']
 
-            else: # STANDARD BAU (exclude Maintenance Contract Invoice - handled by filler)
-                eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] != "Maintenance Contract Invoice"]
+            else: # STANDARD BAU (exclude all FLOW types - handled by sequential engine)
+                eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] not in FLOW_TYPES]
                 bau = random.choice(eligible_bau)
                 bau_type, is_long_form, focus, producing_dept, interest_group, min_sec = bau['type'], bau['is_long'], f"BAU: {bau['type']}", bau['producing'], bau['interest'], bau['min_sec']
 
@@ -722,13 +1099,12 @@ with open(OUTPUT_FILE, "w") as f:
                 "quarter": q_label,
                 "debt_bucket": debt_bucket, 
                 "age": "current" if year >= 2024 else "archive",
-                "country_hint": suffix_to_country.get(client.get('suffix') or client['name'].split()[-1].replace('(', '').replace(')', ''), "?")
+                "country_hint": suffix_to_country.get(client.get('suffix') or client['name'].split()[-1].replace('(', '').replace(')', ''), "EU")
             }
             
-            # 1. Lore-Critical Guardrail: Hard-Exclude ALL standard BAU AND financial
-            # sequential-flow docs from the Lore injection. Financial docs get their own
-            # FINANCIAL CONSTRAINTS block instead.
-            _is_financial_doc = (bau_type in FINANCIAL_DOC_TYPES and focus.startswith("SEQUENTIAL FLOW:"))
+            # 1. Lore-Critical Guardrail: Hard-Exclude lore from ALL financial docs
+            # Financial docs (both SEQUENTIAL FLOW and BAU) get FINANCIAL CONSTRAINTS instead
+            _is_financial_doc = (bau_type in FINANCIAL_DOC_TYPES)
             is_lore_critical = (not focus.startswith("BAU:") and
                                 not _is_financial_doc and
                                 (producing_dept in ["Board", "Legal", "R&D", "RANDD"]
@@ -770,14 +1146,66 @@ with open(OUTPUT_FILE, "w") as f:
             else:
                 context_str = f"Operational Context: {local_context or 'Standard BAU Operational Cycle'}"
             
-            prompt = (
-                f"Generate an internal document for Data Intelligence B.V. as a JSON object.\n"
-                f"REQUIRED SCHEMA: {{\"file\": \"Full body text\", \"metadata\": {json.dumps(metadata)}}}\n"
-                f"CONTEXT: {q_label} ({context_str}) | AUTHOR: {author['name']} ({author['title']})\n"
-                f"FOCUS: {focus}\n"
-                f"LENGTH: {'LONG-FORM: up to 5000 tokens.' if is_long_form else 'SHORT-FORM: up to 800 tokens.'}\n"
-                f"TONE: {author.get('writing_style')}"
-            )
+            _opening = get_doc_opening(bau_type, client['name'])
+            _tmpl = DOCUMENT_TEMPLATES.get(bau_type, "")
+            if _tmpl:
+                # Determine unit price and product description from era and role
+                _unit_price_val = PRODUCT_PRICES.get('Proxima KMS', 120000) if year < 2025 else PRODUCT_PRICES.get('Trinity KMS', 80000)
+                if role_type == "SUPPLIER":
+                    _chain_item_pre = priority_pool[i] if i < len(priority_pool) else {}
+                    _unit_price_val = _chain_item_pre.get('pallet_cost') or (PRODUCT_BOM.get('Proxima KMS', 25000) if year < 2025 else PRODUCT_BOM.get('Trinity KMS', 20000))
+                    _product_desc = ", ".join(SUPPLIER_CATALOGUE.get(client['name'], ["Hardware Components"]))
+                elif bau_type == "Maintenance Contract Invoice":
+                    _unit_price_val = SERVICE_CONTRACT_ANNUAL // 4
+                    _product_desc = "Lexicore KMS / Proxima KMS" if year < 2025 else "Proxima KMS / Trinity KMS"
+                elif role_type == "CONTRACTOR":
+                    _unit_price_val = 18750  # quarterly rate
+                    _product_desc = "Professional Services / Software Development"
+                else:
+                    _product_desc = "Proxima KMS" if year < 2025 else "Trinity KMS"
+                _btw = int(_unit_price_val * 0.21)
+                _total = _unit_price_val + _btw
+                _chain_item = priority_pool[i] if i < len(priority_pool) else {}
+                _doc_quarter = _chain_item.get('origin_quarter', q_label)
+                _doc_day = _chain_item.get('chain_day', 1)
+                _doc_month_base = {'Q1': '01', 'Q2': '04', 'Q3': '07', 'Q4': '10'}.get(_doc_quarter[-2:], '01')
+                _chain_item_doc_id = _chain_item.get('chain_doc_id', client['id'])
+                _tmpl_filled = _tmpl.format(
+                    doc_id=_chain_item_doc_id,
+                    date=f"{_doc_quarter[:4]}-{_doc_month_base}-{_doc_day:02d}",
+                    quarter=_doc_quarter,
+                    counterparty=client['name'],
+                    country=metadata.get('country_hint', ''),
+                    product_desc=_product_desc,
+                    unit_price=f"€{_unit_price_val:,}",
+                    line_total=f"€{_unit_price_val:,}",
+                    subtotal=f"€{_unit_price_val:,}",
+                    btw_amount=f"€{_btw:,}",
+                    total=f"€{_total:,}",
+                    author_name=author['name'],
+                    author_title=author['title'],
+                )
+                _tmpl_block = f"\nReturn the following document EXACTLY AS IT IS, within the required JSON schema. DO NOT change any reference numbers (Invoice #, Order #, Receipt #, PO #) — they are pre-assigned system identifiers:\n\n{_tmpl_filled}\n"
+            else:
+                _tmpl_block = ""
+
+            if _tmpl_block:
+                # Template fully pre-populated — no context needed, LLM just formats as JSON
+                prompt = (
+                    f"{_opening}\n"
+                    f"REQUIRED SCHEMA: {{\"file\": \"Full body text\", \"metadata\": {json.dumps(metadata)}}}\n"
+                    f"{_tmpl_block}"
+                    f"FOCUS: {focus}"
+                )
+            else:
+                prompt = (
+                    f"{_opening}\n"
+                    f"REQUIRED SCHEMA: {{\"file\": \"Full body text\", \"metadata\": {json.dumps(metadata)}}}\n"
+                    f"CONTEXT: {q_label} ({context_str}) | AUTHOR: {author['name']} ({author['title']})\n"
+                    f"FOCUS: {focus}\n"
+                    f"LENGTH: {'LONG-FORM: up to 5000 tokens.' if is_long_form else 'SHORT-FORM: up to 800 tokens.'}\n"
+                    f"TONE: {author.get('writing_style')}"
+                )
 
             # PRODUCTION RUN: Writes the formatted prompt request to the JSONL file
             # This file is consumed by Phase 3 (generate_full_documents.py)
@@ -787,15 +1215,33 @@ with open(OUTPUT_FILE, "w") as f:
                 print(f"📊 Progress: {q_idx * docs_per_quarter + i + 1}/{TOTAL_DOCS} | Quarter: {q_label} | Sample: {focus[:60]}...")
         
         # --- POST-QUARTER MAINTENANCE FILLER ---
-        # Generate exactly the expected number of maintenance invoices for 100% coverage
-        _fin = q_log.get('financial_summary', {})
-        _q_turnover = _fin.get('turnover_approx_eur') or _fin.get('turnover_eur', 0)
-        _exp_maint_contracts = int(_q_turnover * 0.22 / SERVICE_CONTRACT_QUARTERLY)
+        # Generate maintenance invoices for the INSTALLED BASE (units under maintenance contract)
+        # - Legacy base (pre-2022): starts at 132 units
+        # - New units: join after 4-quarter warranty, 1 per unit sold
+        _churn_rate_per_q = 0.0125  # ~5% annual churn
+        _warranty_quarters = 4  # 1 year warranty
         
-        if _exp_maint_contracts > 0 and LEGACY_CUSTOMERS:
-            # Generate exactly the expected number of maintenance invoices
+        # Use shared function to calculate installed base
+        _installed_base = calculate_installed_base(q_idx, logs, LEGACY_CUSTOMERS, UNIT_SALES_BY_QUARTER)
+        _total_installed_base, _legacy_active_count, _post_warranty_units, _contract_rate, _exp_maint_contracts = _installed_base
+        
+        if _exp_maint_contracts > 0:
+            # Build pool of eligible maintenance customers
+            # Legacy customers (pre-2022, always eligible with churn)
+            _legacy_pool = [lc for lc in LEGACY_CUSTOMERS if random.random() > _churn_rate_per_q]
+            # New customers with post-warranty units (eligible after 4Q)
+            _new_pool = [
+                c for c in CUSTOMERS 
+                if (current_q_score - get_time_score(c['signup_date'])) > _warranty_quarters
+                and random.random() > _churn_rate_per_q
+            ][:max(0, _post_warranty_units)]  # Limit to number of post-warranty units
+            _maint_pool = _legacy_pool + _new_pool
+            
+            # Generate maintenance invoices
             for _ in range(_exp_maint_contracts):
-                lc = random.choice(LEGACY_CUSTOMERS)
+                if not _maint_pool:
+                    break
+                maint_customer = random.choice(_maint_pool)
                 
                 # Build maintenance invoice prompt
                 _eligible_finance = [s for s in staff if s['department'] == 'Finance' and int(s.get('security_level', 0)) >= 30]
@@ -804,8 +1250,8 @@ with open(OUTPUT_FILE, "w") as f:
                     continue
                 _author = random.choice(_eligible_finance)
                 _metadata = {
-                    "id": lc['id'],
-                    "customer_name": lc['name'],
+                    "id": maint_customer['id'],
+                    "customer_name": maint_customer['name'],
                     "user_id": _author['staff_id'],
                     "user_department": "Finance",
                     "interest_group": ["Finance", "Operations"],
@@ -813,23 +1259,51 @@ with open(OUTPUT_FILE, "w") as f:
                     "quarter": q_label,
                     "debt_bucket": 0,
                     "age": "current" if year >= 2024 else "archive",
-                    "country_hint": lc.get('country_code', "?")
+                    "country_hint": maint_customer.get('country_code', "EU")
                 }
                 
-                _context = build_financial_constraints("Maintenance Contract Invoice", q_label, _q_turnover, year)
-                _focus = f"SEQUENTIAL FLOW: Maintenance Contract Invoice for {lc['name']} ({lc['id']})"
+                _fin = q_log.get('financial_summary', {})
+                _q_turnover = _fin.get('turnover_approx_eur') or _fin.get('turnover_eur', 0)
+                _context = build_financial_constraints("Maintenance Contract Invoice", q_label, _q_turnover, year, installed_base=_installed_base)
+                _focus = f"SEQUENTIAL FLOW: Maintenance Contract Invoice for {maint_customer['name']} ({maint_customer['id']})"
                 
+                _maint_tmpl = DOCUMENT_TEMPLATES.get("Maintenance Contract Invoice", "")
+                if _maint_tmpl:
+                    _maint_chain_counter += 1
+                    _maint_doc_id = f"SEQ_MCI_{maint_customer['id']}_{_maint_chain_counter:04d}"
+                    _maint_rate = SERVICE_CONTRACT_ANNUAL // 4
+                    _maint_btw = int(_maint_rate * 0.21)
+                    _maint_total = _maint_rate + _maint_btw
+                    _maint_product = "Lexicore KMS / Proxima KMS" if year < 2025 else "Proxima KMS / Trinity KMS"
+                    _maint_country = maint_customer.get('country_code', 'EU')
+                    _maint_date = f"{q_label[:4]}-{'01' if 'Q1' in q_label else '04' if 'Q2' in q_label else '07' if 'Q3' in q_label else '10'}-01"
+                    _maint_tmpl_filled = _maint_tmpl.format(
+                        doc_id=_maint_doc_id,
+                        date=_maint_date,
+                        quarter=q_label,
+                        counterparty=maint_customer['name'],
+                        country=_maint_country,
+                        product_desc=_maint_product,
+                        unit_price=f"€{_maint_rate:,}",
+                        line_total=f"€{_maint_rate:,}",
+                        subtotal=f"€{_maint_rate:,}",
+                        btw_amount=f"€{_maint_btw:,}",
+                        total=f"€{_maint_total:,}",
+                        author_name=_author['name'],
+                        author_title=_author['title'],
+                    )
+                    _maint_tmpl_block = f"\nReturn the following document EXACTLY AS IT IS, within the required JSON schema:\n\n{_maint_tmpl_filled}\n"
+                else:
+                    _maint_tmpl_block = ""
                 _prompt = (
-                    f"Generate an internal document for Data Intelligence B.V. as a JSON object.\n"
+                    f"Generate a Maintenance Contract Invoice from Data Intelligence B.V. to {maint_customer['name']} as a JSON object.\n"
                     f"REQUIRED SCHEMA: {{\"file\": \"Full body text\", \"metadata\": {json.dumps(_metadata)}}}\n"
-                    f"CONTEXT: {q_label} ({_context}) | AUTHOR: {_author['name']} ({_author['title']})\n"
-                    f"FOCUS: {_focus}\n"
-                    f"LENGTH: SHORT-FORM: up to 800 tokens.\n"
-                    f"TONE: {_author.get('writing_style')}"
+                    f"{_maint_tmpl_block}"
+                    f"FOCUS: {_focus}"
                 )
                 
                 f.write(json.dumps({"request": {"contents": [{"role": "user", "parts": [{"text": _prompt}] }], "generationConfig": {"response_mime_type": "application/json", "max_output_tokens": 8192}}}) + "\n")
                 
-            print(f"   ↳ Added {_exp_maint_contracts} maintenance invoices for {q_label}")
+            print(f"   ↳ Added {_exp_maint_contracts} maintenance invoices for {q_label} (base: {_total_installed_base})")
 
 print(f"✅ ORCHESTRATION COMPLETE. {TOTAL_DOCS} work orders + maintenance filler generated.")

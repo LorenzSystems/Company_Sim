@@ -147,7 +147,7 @@ payload = {
                 {
                     "name": "Pixelation Corp. (USA)",
                     "components": [
-                    "GPUs (NVIDIA RTX 5090)"
+                    "GPUs (High-Performance AI Accelerators)"
                     ],
                     "supplier_since": "2025 Q1",
                     "note": "Primary source of 2025 price spikes."

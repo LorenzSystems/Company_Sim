@@ -23,7 +23,9 @@ SILOS = {
     "Sales Order": open(os.path.join(SILO_DIR, "SALES_ORDERS.jsonl"), 'w'),
     "Purchase Order": open(os.path.join(SILO_DIR, "PURCHASE_ORDERS.jsonl"), 'w'),
     "Technical Maintenance Log": open(os.path.join(SILO_DIR, "MAINTENANCE_LOGS.jsonl"), 'w'),
-    "Collection Notice": open(os.path.join(SILO_DIR, "COLLECTION_NOTICES.jsonl"), 'w')
+    "Collection Notice": open(os.path.join(SILO_DIR, "COLLECTION_NOTICES.jsonl"), 'w'),
+    "Delivery Note": open(os.path.join(SILO_DIR, "DELIVERY_NOTES.jsonl"), 'w'),
+    "Logistics Component Receipt": open(os.path.join(SILO_DIR, "LOGISTICS_RECEIPTS.jsonl"), 'w')
 }
 # Maintenance Contract Invoices share the outbound invoices silo (same file handle, no double-open)
 SILOS["Maintenance Contract Invoice"] = SILOS["Invoice"]
@@ -59,8 +61,12 @@ def process_master_to_silos():
                 refined_data.get("content") or  # Common Gemini alternative
                 refined_data.get("body") or      # Another possible variant
                 refined_data.get("document") or  # Rare but seen in early outputs
+                refined_data.get("bill_of_materials") or  # BOM doc variant
                 ""
             )
+            # Ensure body_text is always a string
+            if not isinstance(body_text, str):
+                body_text = json.dumps(body_text) if body_text else ""
             
             # GEMINI RESILIENCE: Metadata may be nested under 'metadata' key or returned
             # as a flat structure at the top level of refined_content. We attempt both.
@@ -104,21 +110,47 @@ def process_master_to_silos():
             is_current = int(year_val) >= 2024 if year_val.isdigit() else False
 
             # 🧬 SQL-Readiness Lock: Preserve all original structured fields
+            is_sequential = "FOCUS: SEQUENTIAL FLOW: " in request_text
+            entity_id = raw_meta.get("id", "UNKNOWN")  # e.g. C_0043, SUP_002 — the sim entity ref
+            SEQ_PREFIX_MAP = {
+                "Invoice": "INV", "Maintenance Contract Invoice": "MCI",
+                "Supplier Invoice (Inbound)": "SIN", "Contract Partner Invoice (Inbound)": "CON",
+                "Sales Order": "SAL", "Purchase Order": "POR",
+                "Delivery Note": "DEL", "Logistics Component Receipt": "REC",
+                "Collection Notice": "COL", "Project Document": "PRJ",
+            }
+            if is_sequential:
+                # Extract the pre-baked SEQ_ ref number from the document body (includes chain counter)
+                # e.g. SEQ_INV_C_0043_0004 — globally unique, no suffix needed
+                seq_id_match = re.search(r'\bSEQ_[A-Z]{2,4}_\S+', body_text)
+                if seq_id_match:
+                    doc_ref = seq_id_match.group(0).rstrip('*').rstrip()
+                else:
+                    # Fallback: construct from doc_type prefix + entity_id
+                    # Occurs only if LLM failed to preserve the pre-assigned reference number in the body
+                    # advancing_docs fix in generate_document_prompts.py prevents this in future runs
+                    prefix = SEQ_PREFIX_MAP.get(doc_type, "SEQ")
+                    doc_ref = f"SEQ_{prefix}_{entity_id}"
+            else:
+                doc_ref = entity_id  # BAU: nemo_inflow_control appends _{abs_idx} for uniqueness
             full_metadata = {
-                "doc_id": raw_meta.get("id"),
-                "filename": f"{raw_meta.get('id')}_{q_raw}.txt",
+                "id": entity_id,        # Entity ref — used by nemo_inflow_control as fallback name seed
+                "filename": f"{doc_ref}_{q_raw}.txt",  # SEQ_ name drives coathanger bypass detection
                 "user_id": raw_meta.get("user_id"),
                 "security-level": int(raw_meta.get("security_level") or raw_meta.get("security-level") or 30),
                 "interest-group": raw_meta.get("interest_group") or raw_meta.get("interest-group") or ["Public"],
                 "residency-mode": "current" if is_current else "archive",
                 "doc_type": doc_type,
-                "doc_purpose": doc_type,
+                "doc_purpose": "Transaction" if is_sequential else doc_type,
+                "intent": "Financial Record" if is_sequential else "",
                 "year_of_pub": year_val,
                 "processing_data": {
                     **raw_meta, # 🏛️ Forensic Preservation
                     "author_signature": f"{author_name}",
                     "author_title": author_title,
-                    "quarter": q_raw
+                    "quarter": q_raw,
+                    "is_sequential": is_sequential,
+                    "other_party": raw_meta.get("customer_name", "")
                 }
             }
 

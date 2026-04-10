@@ -1,11 +1,10 @@
 # Company Sim Dataset Fix — Progress Notes
 
-**LAST UPDATED: Session 4 Complete — 2026-04-08 ~08:00 UTC+2**
+**LAST UPDATED: Session 6 Complete — 2026-04-10 ~11:00 UTC+2**
 
-**🔄 CURRENT STATUS: Phase 3 (LLM Generation) RUNNING**
-- Refinery processing 33,828 prompts at ~179 docs/minute
-- ETA: ~3 hours
-- Ghost recovery plan in place via `ghost_harvest.py`
+**🔄 CURRENT STATUS: Phase 2 (Prompt Generation) READY — RUN 3**
+- All generated artifacts cleared. New corpus generation pending.
+- Prompt generator fixed and verified — ready for full 30K run.
 
 Session context dump for continuity across context resets.
 
@@ -274,3 +273,230 @@ All 7 requirements from pending task completed:
 3. ⏳ `ghost_harvest.py` (if ghosts > 0) — **STANDBY**
 4. ⏳ `document_file_clean.py` (Phase 4) — **READY**
 5. ⏳ Re-ingest into Lorenz KMS — **PENDING**
+
+---
+
+## SESSION 5 — FINANCIAL RECONCILIATION & LEDGER BALANCING
+
+**Date**: 2026-04-09 ~17:00 UTC+2
+
+### Problem Discovered: Inflated Revenue (3× DNA target)
+
+After Run 1 completed (28,971 docs), a financial audit revealed the corpus was generating ~EUR 218M in revenue against a DNA target of ~EUR 18M total across 4 years. Root cause: `CHAIN_MULTIPLIER = 3` in `get_target_units()` was tripling the number of sales chains per quarter.
+
+**Audit results from Run 1 (sequential only):**
+| Stream | Documents | Revenue |
+|--------|-----------|---------|
+| Outbound Invoices | 536 | EUR 47.5M ❌ (target ~EUR 16M) |
+| Sales Orders | 335 | EUR 31.1M ❌ |
+| Supplier Invoices | 1,462 | EUR 25.7M ❌ |
+| Purchase Orders | 1,449 | EUR 25.2M ❌ |
+| Maintenance | 2,470 | EUR 3.1M ✅ |
+
+### Fixes Implemented for Run 2
+
+#### 1. CHAIN_MULTIPLIER Removed (`generate_document_prompts.py`)
+`get_target_units()` previously applied a `CHAIN_MULTIPLIER = 3` to boost document volume. Removed — unit sales now reflect actual DNA targets only.
+
+#### 2. Sales Chain — Budget-Aware Loop
+Replaced the fixed `for _ in range(units_needed)` loop with a running budget tracker:
+```python
+hw_budget = int(q_turnover * (1 - MAINTENANCE_PCT))  # 78% of turnover
+tolerance = 0.10
+hw_invoiced = 0
+while active_customers:
+    if hw_invoiced >= hw_budget * (1 - tolerance): break
+    if hw_invoiced > hw_budget * (1 + tolerance): break
+    # add chain, hw_invoiced += unit_price
+```
+Stops when quarterly hardware revenue lands within ±10% of the DNA target. Result: **~161 sequential SOs** across 18 quarters = EUR 16.1M ✅ (matches DNA ~EUR 16M hw revenue).
+
+#### 3. Supplier Chains — Next-Quarter Projection with ±15% Variance
+Replaced `TARGETS`-based loop with forward-looking procurement budget:
+```python
+bom_budget = int(next_hw_budget * COGS_PCT * (1 + variance))  # COGS_PCT=0.20, variance=±15%
+pallet_cost = bom_budget // len(active_suppliers)  # equal share per supplier
+```
+- Looks at **next quarter's projected hw turnover** (procurement happens ahead of sales)
+- Applies **±15%** random variance to simulate planning imprecision
+- Each supplier gets one "pallet" delivery per procurement cycle at equal share of budget
+- `pallet_cost` injected into chain metadata and picked up by template injector
+
+#### 4. Pallet Cost in Template Injector
+Supplier PO/Receipt/Invoice prompts now use `pallet_cost` from the chain item:
+```python
+_unit_price_val = _chain_item_pre.get('pallet_cost') or PRODUCT_BOM fallback
+```
+
+#### 5. DNA Brand Reference Cleaned
+Removed `"GPUs (NVIDIA RTX 5090)"` from Pixelation Corp. supplier entry in both `di_bv_master_dna.json` and `generate_master_dna.py`. Replaced with `"GPUs (High-Performance AI Accelerators)"`.
+
+#### 6. `document_file_clean.py` — BOM Key Added
+Added `bill_of_materials` to the body harvester chain (38 BOM docs were using this key and producing empty bodies). Added string coercion guard for non-string body values.
+
+### Expected Financial Profile for Run 2
+| Stream | Expected | Basis |
+|--------|----------|-------|
+| Outbound Revenue | ~EUR 16.1M | 161 sales × ~EUR 100K avg |
+| COGS | ~EUR 3.4M | 20% of hw revenue ±15% variance |
+| Gross Margin | ~79% | Software/hardware KMS product mix |
+| Maintenance Revenue | ~EUR 3.1M | 2,918 invoices × EUR 1,250/qtr |
+| Maintenance % of Revenue | ~16% | Growing with installed base |
+
+### Run 2 Configuration
+- **Semaphore**: 10 (reduced from 15 for lower ghost rate)
+- **Region**: europe-west1 (Belgium)
+- **Model**: gemini-2.5-flash-lite
+- **Input**: 32,906 prompts (`prompts_30k.jsonl`)
+- **Output**: `docs_master.jsonl`
+- **ETA**: ~3.75 hours
+
+#### 7. Pre-Filled Template Architecture for Sequential Financial Documents
+
+A critical architectural decision: all **SEQUENTIAL FLOW financial documents are pre-filled templates**, not free-form LLM generation. The prompt instructs the model to return the document **exactly as provided**, within the required JSON schema. The LLM's role is purely schema compliance, not content invention.
+
+This applies to the following doc types:
+
+**Customer chain (outbound):**
+| Doc Type | Content Pre-Filled |
+|----------|--------------------|
+| `Sales Order` | Order #, buyer, product, qty, unit price (ERA-aware: Proxima/Trinity), line total, BTW, total due |
+| `Delivery Note` | DN #, buyer, product, qty, delivery date, chain day |
+| `Invoice` | Invoice #, buyer, product, unit price, BTW (21%), total due, payment terms |
+| `Maintenance Contract Invoice` | Invoice #, client, service period, quarterly rate (€1,250), BTW, total due |
+
+**Supplier chain (inbound):**
+| Doc Type | Content Pre-Filled |
+|----------|--------------------|
+| `Purchase Order` | PO #, supplier, components, pallet cost (budget-derived), quarter |
+| `Logistics Component Receipt` | Receipt #, supplier, components received, pallet cost, chain day |
+| `Supplier Invoice (Inbound)` | Invoice #, supplier, components, pallet cost, BTW, total due |
+
+**Contract partner chain (inbound):**
+| Doc Type | Content Pre-Filled |
+|----------|--------------------|
+| `Contract Partner Invoice (Inbound)` | Invoice #, contractor (Aura-Global/Logi-Flow), service, quarterly rate, BTW |
+
+**Why pre-filled templates?**
+- Guarantees financial consistency across the entire chain (SO amount = DN amount = Invoice amount)
+- Prevents LLM from inventing arbitrary figures
+- Ensures chain traceability (same order # flows through SO → DN → Invoice)
+- Makes the corpus suitable for financial reasoning evaluation — numbers are ground truth
+
+BAU documents of the same type (e.g. `BAU: Sales Order`) are free-form narrative — discussions about sales pipeline, forecasts, performance reviews — and do NOT use pre-filled templates.
+
+### REMAINING PIPELINE (After Run 2 completes)
+1. ✅ `generate_document_prompts.py` — **COMPLETE**
+2. 🔄 `generate_full_documents.py` — **RUNNING**
+3. ⏳ `ghost_harvest.py` (if ghosts > 0) — **STANDBY**
+4. ⏳ `document_file_clean.py` — **READY** (BOM key fix applied)
+5. ⏳ Financial audit (sequential only) — verify EUR 16M revenue, 20% COGS
+6. ⏳ Re-ingest into Lorenz KMS — **PENDING**
+
+---
+
+## SESSION 6 — CORPUS INTEGRITY AUDIT & GENERATOR REFACTOR
+
+**Date**: 2026-04-10 ~11:00 UTC+2
+
+### Problems Discovered During Ingest Monitoring
+
+#### 1. BAU Documents Generating Invoice Templates (Critical Bug)
+While monitoring the ingest pipeline, BAU documents of type `Invoice`, `Sales Order`, `Delivery Note` etc. were found to contain full structured invoice templates (with BTW, IBAN, line items) — identical in format to their SEQ_ counterparts. The only distinguishing marker was `FOCUS: BAU: Invoice` at the end.
+
+**Root cause:** The standard BAU random selection (`eligible_bau`) was drawing from `BAU_MAP` which included all FLOW doc types. When the random draw landed on `Invoice` or `Sales Order`, the template injector kicked in and pre-filled the full structured template — indistinguishable from a SEQ_ document.
+
+**Impact:** BAU invoices were:
+- Facsimiles of sequential transaction docs — no narrative value
+- Using customer ID (`C_0312`) as invoice number — not unique across quarters
+- Wasting LLM tagging time on structured documents that should bypass the tagger
+
+#### 2. No Unique Document IDs on Chain Documents
+All three documents in a sales chain (SO → DN → INV) used `client['id']` (the customer ID) as the document reference number. Since a customer could theoretically appear in multiple quarters, this was not a unique identifier.
+
+---
+
+### Fixes Implemented
+
+#### Fix 1: FLOW types excluded from BAU selection
+Added `FLOW_TYPES` set derived from `FLOWS` dict:
+```python
+FLOW_TYPES = {doc_type for flow in FLOWS.values() for doc_type in flow}
+```
+Both BAU fallback paths now exclude all FLOW types:
+```python
+eligible_bau = [b for b in BAU_MAP if b.get('target') in [role_type, "INTERNAL"] and b['type'] not in FLOW_TYPES]
+```
+**Result:** BAU selection is now restricted to genuinely narrative doc types only:
+- CUSTOMER: `Technical Maintenance Log`, `Contract / T&C Draft`
+- INTERNAL: `Bill of Materials (BOM)`, `Sales Commission Payment`, `Board Strategy / Performance Review`
+- CONTRACT: `Marketing Performance Review`, `Logistics Audit / SLA Check`, `Contract Termination Notice / Legal Review`
+
+#### Fix 2: Rolling chain counters — unique SEQ_ doc IDs
+Four module-level counters introduced (persist across all quarters):
+```python
+_sales_chain_counter = 0       # Sales chains (SO → DN → INV)
+_supplier_chain_counter = 0    # Supplier chains (PO → LCR → SINV)
+_contract_chain_counter = 0    # Contract partner invoices
+_maint_chain_counter = 0       # Maintenance contract invoices
+```
+Each chain increments its counter once and stamps all documents in the chain with the same ID:
+```
+SEQ_C_0312_0001  →  Sales Order, Delivery Note, Invoice (same chain)
+SEQ_SUP_003_0001 →  Purchase Order, Logistics Receipt, Supplier Invoice
+SEQ_CON_001_0001 →  Contract Partner Invoice (Aura-Global)
+SEQ_LC_0088_0001 →  Maintenance Contract Invoice
+```
+**Result:** Every document has a unique, traceable ID. Chain linkage is explicit. Multiple orders to the same customer in different quarters get different counters.
+
+#### Fix 3: Contract Partner Invoices get SEQ_ IDs
+Previously `CON_001` (raw entity ID) was used. Now `SEQ_CON_001_NNNN` — consistent with all other sequential docs and fully trackable.
+
+---
+
+### Repo Hygiene
+
+- All generated artifacts now route to `/data/lorenz/RAG/cache/` via `.env`
+- `company_sim/` is now a pure source repo — no generated files
+- `.gitignore` updated: `*.jsonl` and `*.json` excluded, only `di_bv_master_dna.json` whitelisted
+- `LOG_DIR=/data/lorenz/RAG/cache/logs/` added to `.env`
+- Cache directory structure: `cache/`, `cache/silos/`, `cache/logs/`
+
+---
+
+### Fix 4: COGS Price Spike — CoreMem & Pixelation Corp.
+Per DNA: both CoreMem Inc. (DDR5 RAM) and Pixelation Corp. (AI GPUs) are flagged as *"Primary source of 2025 price spikes."* Uplift applied to `pallet_cost` on base price (not cumulative):
+- 2025-Q2: +20%
+- 2025-Q3 onwards: +40%
+
+### Pre-Generation Financial Audit (Run 3)
+| Quarter | HW Sales € | Maint € | Contracts € | Total Rev € | COGS € | Margin |
+|---------|-----------|---------|------------|------------|--------|--------|
+| 2022-Q1 | 726,000 | 196,560 | 45,374 | 967,934 | 157,398 | 83.7% |
+| 2022-Q2 | 726,000 | 196,560 | 45,374 | 967,934 | 179,398 | 81.5% |
+| 2022-Q3 | 726,000 | 196,560 | 45,374 | 967,934 | 169,609 | 82.5% |
+| 2022-Q4 | 871,200 | 196,560 | 45,374 | 1,113,134 | 179,498 | 83.9% |
+| 2023-Q1 | 871,200 | 201,096 | 45,374 | 1,117,670 | 211,656 | 81.1% |
+| 2023-Q2 | 1,016,400 | 205,632 | 45,374 | 1,267,406 | 257,826 | 79.7% |
+| 2023-Q3 | 1,161,600 | 211,680 | 45,374 | 1,418,654 | 326,708 | 77.0% |
+| 2023-Q4 | 1,161,600 | 217,728 | 45,374 | 1,424,702 | 408,092 | 71.4% |
+| 2024-Q1 | 1,306,800 | 225,288 | 45,374 | 1,577,462 | 362,585 | 77.0% |
+| 2024-Q2 | 1,306,800 | 234,360 | 45,374 | 1,586,534 | 276,804 | 82.6% |
+| 2024-Q3 | 1,306,800 | 244,944 | 45,374 | 1,597,118 | 334,074 | 79.1% |
+| 2024-Q4 | 1,452,000 | 257,040 | 45,374 | 1,754,414 | 299,148 | 82.9% |
+| 2025-Q1 | 435,600 | 270,648 | 45,374 | 751,622 | 239,932 | 68.1% |
+| 2025-Q2 | 399,300 | 282,744 | 45,374 | 727,418 | 196,462 | 73.0% |
+| 2025-Q3 | 363,000 | 296,352 | 45,374 | 704,726 | 263,818 | 62.6% |
+| 2025-Q4 | 471,900 | 311,472 | 45,374 | 828,746 | 346,114 | 58.2% |
+| 2026-Q1 | 508,200 | 328,104 | 45,374 | 881,678 | 324,340 | 63.2% |
+| 2026-Q2 | 508,200 | 338,688 | 22,687 | 869,575 | 0 | 100.0% |
+| **TOTAL** | **15,318,600** | **4,412,016** | **794,045** | **20,524,661** | **4,533,462** | **77.9%** |
+
+Maintenance at 21.5% of total revenue — matches DNA 22% target ✅
+
+### REMAINING PIPELINE (Run 3)
+1. ✅ `generate_document_prompts.py` — **COMPLETE** (Run 3)
+2. 🔄 `generate_full_documents.py` — **RUNNING**
+3. ⏳ `ghost_harvest.py` (if needed)
+4. ⏳ `document_file_clean.py` — outputs to `/data/lorenz/RAG/cache/`
+5. ⏳ Re-ingest into Lorenz KMS

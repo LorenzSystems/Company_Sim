@@ -1,8 +1,5 @@
 # The Lorenz AI Benchmark (Evaluation Set)
 
-# WARNING !!! DO NOT USE THIS DATASET UNTIL THIS MESSAGE IS REMOVED - I HAVE IDENTIFIED SIGNIFICANT ISSUES IN THE CREATION OF INVOICES AND INVOICE RELATED DOCUMENTS WHICH I AM NOW ADDRESSING
-
-
 This repository contains the **Test Data Generation Software**, the **30,000 Document Prompt Set**, and the **Company DNA Framework** developed by me for testing the Lorenz Knowledge Management System. 
 
 These assets serve as an independent, deterministic benchmark for evaluating AI performance and EU AI Act compliance.
