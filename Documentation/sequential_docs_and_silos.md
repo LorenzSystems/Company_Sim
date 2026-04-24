@@ -175,12 +175,26 @@ The simulation corpus uses the SEQ_ bypass to maintain this architectural bounda
 
 **Fix:** `_tmpl_block` instruction now explicitly states: *"DO NOT change any reference numbers (Invoice #, Order #, Receipt #, PO #) — they are pre-assigned system identifiers."*
 
+### Fix: RAG Ingestion Pipeline — Heap Pop Timing (April 10, 2026)
+**Root cause:** The `pending_heap` pop operation occurred in `_pipeline_finished` (end of embedding), but `send_one_file` triggered at embedder entry. With SEQ_ docs bypassing the tagger in milliseconds, the reactor would re-ignite the same doc repeatedly while it was still in the heap, causing an infinite processing loop and rapid `stack_status` drift.
+
+**Fix:** Moved `pop_next_pending(doc_id)` to `embedder_gateway_doc.py:run_worker`, immediately after `post_tagger_buffer.get()`. The pop now happens **before** `send_one_file` fires, ensuring the heap is clear when the reactor peeks for the next doc.
+
+**Additional fixes:**
+- `storage_gateway.py:_pipeline_finished` — VRAM release now requires **both** heaps empty (`pending_count == 0` AND `post_tagger_buffer.empty()`), preventing GPU reload between every doc
+- `nemo_inflow_control.py` — Wave gate now reads `COUNT(*) FROM pending_heap` directly instead of `stack_status.pending_count`, eliminating race condition with pure SEQ_ blocks
+
+**Result:** Stable ~24s/doc BAU throughput, no re-processing loops, 147W sustained GPU utilization.
+
 ---
 
 ## Related Files
 - `generate_document_prompts.py` — sequential chain generation, template injection, chain counter assignment
 - `generate_full_documents.py` — full corpus generation runner
 - `document_file_clean.py` — SEQ_ prefix preservation and silo routing
+- `embedder_gateway_doc.py` — stage 4+5 embedder, heap pop handoff point
+- `storage_gateway.py` — reactor orchestration, VRAM management
+- `nemo_inflow_control.py` — inflow orchestration, wave gate with direct heap query
 - `/data/lorenz/RAG/cache/docs_master.jsonl` — raw generation output (ground truth)
 - `/data/lorenz/RAG/cache/nemo_full_queue.jsonl` — cleaned RAG ingest queue
 - `/data/lorenz/RAG/cache/silos/` — financial document staging directory

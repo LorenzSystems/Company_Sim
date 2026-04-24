@@ -3,9 +3,8 @@
 .venv
 # Generated Artifacts — all go to /data/lorenz/RAG/cache/, nothing lands here
 *.jsonl
-*.json
 !di_bv_master_dna.json
-
+!prompts_30k.jsonl
 # Python
 __pycache__/
 *.py[cod]
